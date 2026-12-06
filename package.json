@@ -1,0 +1,24 @@
+{
+  "name": "unit5i-pixel-adventure",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pixel Adventure Minigame — Tiếng Anh 11 (Friends Global) Unit 5I: Benjamin Franklin",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/generate_audio.mjs && tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "gen:assets": "python scripts/generate_assets.py && python scripts/generate_maps.py && python scripts/generate_audio.py"
+  },
+  "dependencies": {
+    "@fontsource/chakra-petch": "^5.3.1",
+    "@fontsource/pixelify-sans": "^5.1.1",
+    "@fontsource/silkscreen": "^5.1.1",
+    "@fontsource/vt323": "^5.3.1",
+    "phaser": "^3.88.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0"
+  }
+}

@@ -1,0 +1,501 @@
+[
+  {
+    "id": "m1_q1",
+    "mapId": 1,
+    "exerciseLabel": "Exercise 1 • Warm-up (Scroll 1/3)",
+    "scrollTitle": "Hall of Legends — Scroll I",
+    "type": "mcq",
+    "prompt": "Which role describes Trịnh Công Sơn in Vietnamese history?",
+    "options": [
+      "A. Explorer",
+      "B. Composer & Musician",
+      "C. Soldier",
+      "D. Scientist"
+    ],
+    "answerIndex": 1,
+    "hint": "Gợi ý: Ông sáng tác hàng trăm ca khúc bất hủ như 'Diễm Xưa' và 'Nối Vòng Tay Lớn'.",
+    "explanation": "Correct! Trịnh Công Sơn was one of Vietnam's most beloved composers & musicians (nhạc sĩ).",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m1_q2",
+    "mapId": 1,
+    "exerciseLabel": "Exercise 1 • Warm-up (Scroll 2/3)",
+    "scrollTitle": "Hall of Legends — Scroll II",
+    "type": "mcq",
+    "prompt": "Which role best describes Trần Quốc Tuấn (Hưng Đạo Vương)?",
+    "options": [
+      "A. Politician / Statesman & Soldier",
+      "B. Actor",
+      "C. Sportsman",
+      "D. Composer"
+    ],
+    "answerIndex": 0,
+    "hint": "Gợi ý: Ông là Quốc Công Tiết Chế lừng danh lãnh đạo quân dân Đại Việt ba lần đánh thắng giặc Nguyên-Mông.",
+    "explanation": "Correct! Trần Quốc Tuấn was a brilliant statesman and military commander (chính khách & danh tướng).",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m1_q3",
+    "mapId": 1,
+    "exerciseLabel": "Exercise 1 • Warm-up (Scroll 3/3)",
+    "scrollTitle": "Hall of Legends — Scroll III",
+    "type": "mcq",
+    "prompt": "Benjamin Franklin was famous as a scientist, inventor, writer, and ______.",
+    "options": [
+      "A. Actor",
+      "B. Sportsman",
+      "C. Statesman",
+      "D. Explorer"
+    ],
+    "answerIndex": 2,
+    "hint": "Gợi ý: Ông là một trong những nhà lập quốc Hoa Kỳ (Founding Father) và Đại sứ Mỹ tại Pháp.",
+    "explanation": "Correct! Benjamin Franklin was a renowned statesman (nhà chính khách) as well as a scientist, inventor, and writer.",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m2_q1",
+    "mapId": 2,
+    "exerciseLabel": "Exercise 2 • Timeline 1706–1790 (Scroll 1/5)",
+    "scrollTitle": "Milestone 1716",
+    "type": "mcq",
+    "prompt": "What happened to Benjamin Franklin in 1716 at age 10?",
+    "options": [
+      "A. Started university",
+      "B. Left school because his family couldn't afford it",
+      "C. Moved to France"
+    ],
+    "answerIndex": 1,
+    "hint": "Gợi ý: Gia đình ông rất đông con và không đủ điều kiện tài chính để ông tiếp tục đi học.",
+    "explanation": "1716: At age 10, Franklin left school because his family couldn't afford his education — yet he kept teaching himself!",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m2_q2",
+    "mapId": 2,
+    "exerciseLabel": "Exercise 2 • Timeline 1706–1790 (Scroll 2/5)",
+    "scrollTitle": "Milestone 1729",
+    "type": "mcq",
+    "prompt": "What major career step did Franklin take in 1729?",
+    "options": [
+      "A. Started his own printing business",
+      "B. Retired from politics",
+      "C. Invented the airplane"
+    ],
+    "answerIndex": 0,
+    "hint": "Gợi ý: Hãy nhìn quanh Phố In Ấn Cổ này — ông đã khởi nghiệp trong ngành in ấn & báo chí!",
+    "explanation": "1729: Franklin started his own printing business in Philadelphia and published the Pennsylvania Gazette.",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m2_q3",
+    "mapId": 2,
+    "exerciseLabel": "Exercise 2 • Timeline 1706–1790 (Scroll 3/5)",
+    "scrollTitle": "Milestone 1733",
+    "type": "mcq",
+    "prompt": "Which publication in 1733 made Franklin wealthy?",
+    "options": [
+      "A. A dictionary",
+      "B. Poor Richard's Almanack (series of yearly books)",
+      "C. A science magazine"
+    ],
+    "answerIndex": 1,
+    "hint": "Gợi ý: Một loạt sách niên giám phát hành hằng năm nổi tiếng chứa đầy danh ngôn và dự báo thời tiết.",
+    "explanation": "1733: Franklin began publishing 'Poor Richard's Almanack', a hugely popular yearly book series that made him wealthy.",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m2_q4",
+    "mapId": 2,
+    "exerciseLabel": "Exercise 2 • Timeline 1706–1790 (Scroll 4/5)",
+    "scrollTitle": "Milestone 1752",
+    "type": "mcq",
+    "prompt": "What legendary event took place in 1752?",
+    "options": [
+      "A. Became Ambassador to France",
+      "B. Carried out his famous kite experiment in a storm",
+      "C. Founded a university"
+    ],
+    "answerIndex": 1,
+    "hint": "Gợi ý: Nhớ đến cơn giông, cánh diều, sợi dây và chiếc chìa khóa kim loại!",
+    "explanation": "1752: Franklin carried out his world-famous kite experiment during a thunderstorm to study electricity.",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m2_q5",
+    "mapId": 2,
+    "exerciseLabel": "Exercise 2 • Timeline 1706–1790 (Scroll 5/5)",
+    "scrollTitle": "Milestone 1790",
+    "type": "mcq",
+    "prompt": "When Franklin died in 1790 at age 84, how many people attended his funeral?",
+    "options": [
+      "A. 200",
+      "B. 2,000",
+      "C. 20,000"
+    ],
+    "answerIndex": 2,
+    "hint": "Gợi ý: Con số khổng lồ — chiếm hơn một nửa dân số Philadelphia thời bấy giờ!",
+    "explanation": "1790: An astonishing 20,000 people attended Benjamin Franklin's funeral to honor his legacy.",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m3_q1",
+    "mapId": 3,
+    "exerciseLabel": "Exercise 3 • Collocations (Scroll 1/8)",
+    "scrollTitle": "Collocation Scroll I",
+    "type": "mcq",
+    "prompt": "Choose the right verb:  ______ your own business",
+    "subPrompt": "Nghĩa: khởi nghiệp kinh doanh riêng",
+    "options": [
+      "A. start",
+      "B. attend",
+      "C. retire",
+      "D. publish"
+    ],
+    "answerIndex": 0,
+    "hint": "Gợi ý: Cụm từ chỉ việc 'bắt đầu / mở' một doanh nghiệp của riêng mình.",
+    "explanation": "start your own business = khởi nghiệp kinh doanh riêng.",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m3_q2",
+    "mapId": 3,
+    "exerciseLabel": "Exercise 3 • Collocations (Scroll 2/8)",
+    "scrollTitle": "Collocation Scroll II",
+    "type": "mcq",
+    "prompt": "Choose the right verb:  ______ an article for a newspaper",
+    "subPrompt": "Nghĩa: viết bài báo",
+    "options": [
+      "A. found",
+      "B. write",
+      "C. attend",
+      "D. build"
+    ],
+    "answerIndex": 1,
+    "hint": "Gợi ý: Hành động tạo ra nội dung chữ cho một bài báo (article).",
+    "explanation": "write an article for a newspaper = viết bài báo.",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m3_q3",
+    "mapId": 3,
+    "exerciseLabel": "Exercise 3 • Collocations (Scroll 3/8)",
+    "scrollTitle": "Collocation Scroll III",
+    "type": "mcq",
+    "prompt": "Choose the right verb:  ______ a book",
+    "subPrompt": "Nghĩa: xuất bản sách",
+    "options": [
+      "A. carry out",
+      "B. retire",
+      "C. publish",
+      "D. attend"
+    ],
+    "answerIndex": 2,
+    "hint": "Gợi ý: Động từ mang nghĩa 'in ấn và phát hành / xuất bản' sách ra công chúng.",
+    "explanation": "publish a book = xuất bản sách.",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m3_q4",
+    "mapId": 3,
+    "exerciseLabel": "Exercise 3 • Collocations (Scroll 4/8)",
+    "scrollTitle": "Collocation Scroll IV",
+    "type": "mcq",
+    "prompt": "Choose the right verb:  ______ a hospital",
+    "subPrompt": "Nghĩa: thành lập bệnh viện (lưu ý khác quá khứ của 'find')",
+    "options": [
+      "A. write",
+      "B. found",
+      "C. retire",
+      "D. carry out"
+    ],
+    "answerIndex": 1,
+    "hint": "Gợi ý: Động từ nguyên mẫu 'found' (quá khứ: founded) nghĩa là sáng lập / thành lập!",
+    "explanation": "found a hospital = thành lập bệnh viện (found – founded – founded).",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m3_q5",
+    "mapId": 3,
+    "exerciseLabel": "Exercise 3 • Collocations (Scroll 5/8)",
+    "scrollTitle": "Collocation Scroll V",
+    "type": "mcq",
+    "prompt": "Choose the right verb:  ______ a scientific experiment",
+    "subPrompt": "Nghĩa: tiến hành thí nghiệm khoa học",
+    "options": [
+      "A. attend",
+      "B. publish",
+      "C. carry out",
+      "D. build"
+    ],
+    "answerIndex": 2,
+    "hint": "Gợi ý: Một cụm động từ (phrasal verb) mang nghĩa 'thực hiện / tiến hành'.",
+    "explanation": "carry out a scientific experiment = tiến hành thí nghiệm khoa học.",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m3_q6",
+    "mapId": 3,
+    "exerciseLabel": "Exercise 3 • Collocations (Scroll 6/8)",
+    "scrollTitle": "Collocation Scroll VI",
+    "type": "mcq",
+    "prompt": "Choose the right verb:  ______ strong relations between two countries",
+    "subPrompt": "Nghĩa: xây dựng quan hệ bền chặt giữa hai quốc gia",
+    "options": [
+      "A. build",
+      "B. retire",
+      "C. publish",
+      "D. attend"
+    ],
+    "answerIndex": 0,
+    "hint": "Gợi ý: Động từ mang nghĩa 'xây dựng / vun đắp' mối quan hệ ngoại giao.",
+    "explanation": "build strong relations between two countries = xây dựng quan hệ bền chặt giữa hai nước.",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m3_q7",
+    "mapId": 3,
+    "exerciseLabel": "Exercise 3 • Collocations (Scroll 7/8)",
+    "scrollTitle": "Collocation Scroll VII",
+    "type": "mcq",
+    "prompt": "Choose the right verb:  ______ from a job",
+    "subPrompt": "Nghĩa: nghỉ hưu khỏi công việc",
+    "options": [
+      "A. found",
+      "B. start",
+      "C. carry out",
+      "D. retire"
+    ],
+    "answerIndex": 3,
+    "hint": "Gợi ý: Đi kèm giới từ 'from' — rời bỏ công việc khi đã đến tuổi nghỉ hưu.",
+    "explanation": "retire from a job = nghỉ hưu khỏi công việc.",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m3_q8",
+    "mapId": 3,
+    "exerciseLabel": "Exercise 3 • Collocations (Scroll 8/8)",
+    "scrollTitle": "Collocation Scroll VIII",
+    "type": "mcq",
+    "prompt": "Choose the right verb:  ______ a funeral",
+    "subPrompt": "Nghĩa: tham dự đám tang",
+    "options": [
+      "A. publish",
+      "B. attend",
+      "C. build",
+      "D. write"
+    ],
+    "answerIndex": 1,
+    "hint": "Gợi ý: Động từ trang trọng mang nghĩa 'có mặt / tham dự' một sự kiện hay tang lễ.",
+    "explanation": "attend a funeral = tham dự đám tang.",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m4_q1",
+    "mapId": 4,
+    "exerciseLabel": "Exercise 4 • Kite Experiment (Scroll 1/4)",
+    "scrollTitle": "Stormy Hill — Scroll I",
+    "type": "mcq",
+    "prompt": "What was tied to the bottom of the kite's cord to conduct electricity?",
+    "options": [
+      "A. A wooden stick",
+      "B. A metal key",
+      "C. A glass bottle"
+    ],
+    "answerIndex": 1,
+    "hint": "Gợi ý: Vật dụng bằng kim loại dẫn điện rất tốt, thường dùng để mở khóa cửa!",
+    "explanation": "Correct! A metal key was tied to the bottom of the kite's cord to conduct electrical charge.",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m4_q2",
+    "mapId": 4,
+    "exerciseLabel": "Exercise 4 • Kite Experiment (Scroll 2/4)",
+    "scrollTitle": "Stormy Hill — Scroll II",
+    "type": "mcq",
+    "prompt": "Where did Franklin fly the kite during the experiment?",
+    "options": [
+      "A. Under dark storm clouds",
+      "B. Inside a lab",
+      "C. On a sunny beach"
+    ],
+    "answerIndex": 0,
+    "hint": "Gợi ý: Quan sát thời tiết ngay trên Đồi Gió Giông (Stormy Meadow Hill) lúc này!",
+    "explanation": "Correct! Franklin flew the kite up toward dark storm clouds to test whether clouds carried electrical charge.",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m4_q3",
+    "mapId": 4,
+    "exerciseLabel": "Exercise 4 • Kite Experiment (Scroll 3/4)",
+    "scrollTitle": "Stormy Hill — Scroll III",
+    "type": "mcq",
+    "prompt": "What did Franklin feel when he put his hand near the metal piece?",
+    "options": [
+      "A. A cold wind",
+      "B. An electrical spark",
+      "C. Raindrops"
+    ],
+    "answerIndex": 1,
+    "hint": "Gợi ý: Một tia lửa điện nhỏ (spark) phóng ra khi đưa tay lại gần chiếc chìa khóa kim loại!",
+    "explanation": "Correct! Franklin felt a sharp electrical spark jump from the metal key to his knuckle.",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m4_q4",
+    "mapId": 4,
+    "exerciseLabel": "Exercise 4 • Speaking Bonus (Scroll 4/4)",
+    "scrollTitle": "Speaking Challenge — 7 Keywords",
+    "type": "speaking",
+    "prompt": "Use at least 3 keywords below to explain what Franklin was trying to prove!",
+    "subPrompt": "Click từng từ khóa khi bạn trong lớp phát âm đúng, sau đó xem đáp án mẫu và cộng điểm:",
+    "keywords": [
+      "kite",
+      "cord",
+      "key",
+      "storm clouds",
+      "lightning",
+      "spark",
+      "electricity"
+    ],
+    "modelAnswer": "Model Answer: He flew a kite with a cord and a metal key under storm clouds to feel an electrical spark — proving that lightning is a form of electricity.",
+    "hint": "Gợi ý: Mục đích cốt lõi — chứng minh tia sét (lightning) thực chất là một dạng của điện năng (electricity)!",
+    "explanation": "Awesome speaking! Franklin wanted to prove that lightning is a form of electricity.",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m5_q1",
+    "mapId": 5,
+    "exerciseLabel": "Exercise 5 • NASA Debate (Scroll 1/6)",
+    "scrollTitle": "NASA Archive File #01 — True / False",
+    "type": "tf",
+    "prompt": "Franklin's experiment became well known in America and other countries too.",
+    "options": [
+      "TRUE",
+      "FALSE"
+    ],
+    "answerIndex": 0,
+    "hint": "Gợi ý: Câu chuyện thả diều của Franklin nổi tiếng khắp nước Mỹ và cả châu Âu / thế giới.",
+    "explanation": "TRUE — Franklin's kite experiment became famous worldwide, inspiring scientists across America and Europe.",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m5_q2",
+    "mapId": 5,
+    "exerciseLabel": "Exercise 5 • NASA Debate (Scroll 2/6)",
+    "scrollTitle": "NASA Archive File #02 — True / False",
+    "type": "tf",
+    "prompt": "According to the traditional story, Franklin flew a kite with a piece of metal attached to it.",
+    "options": [
+      "TRUE",
+      "FALSE"
+    ],
+    "answerIndex": 0,
+    "hint": "Gợi ý: Theo giai thoại truyền thống, ông gắn một miếng kim loại (chìa khóa) vào dây diều.",
+    "explanation": "TRUE — In the traditional story, a metal key/piece was attached to the kite's string to conduct electricity.",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m5_q3",
+    "mapId": 5,
+    "exerciseLabel": "Exercise 5 • NASA Debate (Scroll 3/6)",
+    "scrollTitle": "NASA Archive File #03 — True / False",
+    "type": "tf",
+    "prompt": "According to the story, Franklin put his hand near the piece of metal and felt an electrical spark.",
+    "options": [
+      "TRUE",
+      "FALSE"
+    ],
+    "answerIndex": 0,
+    "hint": "Gợi ý: Chi tiết kinh điển trong giai thoại: tay ông đưa lại gần chìa khóa và cảm nhận tia lửa điện.",
+    "explanation": "TRUE — The traditional account describes Franklin moving his hand near the metal key and feeling an electrical spark.",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m5_q4",
+    "mapId": 5,
+    "exerciseLabel": "Exercise 5 • NASA Debate (Scroll 4/6)",
+    "scrollTitle": "NASA Archive File #04 — True / False",
+    "type": "tf",
+    "prompt": "Dr. Tom Tucker began investigating the experiment while working at a university.",
+    "options": [
+      "TRUE",
+      "FALSE"
+    ],
+    "answerIndex": 1,
+    "hint": "Gợi ý: Hãy nhìn tên bản đồ hiện tại! TS. Tom Tucker đang làm việc cho cơ quan hàng không vũ trụ nào?",
+    "explanation": "FALSE — Dr. Tom Tucker was NOT at a university; he was working for NASA (the US space agency)!",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m5_q5",
+    "mapId": 5,
+    "exerciseLabel": "Exercise 5 • NASA Debate (Scroll 5/6)",
+    "scrollTitle": "NASA Archive File #05 — True / False",
+    "type": "tf",
+    "prompt": "Dr. Tucker noticed in the original documents that Franklin never actually said he performed the experiment himself.",
+    "options": [
+      "TRUE",
+      "FALSE"
+    ],
+    "answerIndex": 0,
+    "hint": "Gợi ý: Khi đọc kỹ tài liệu gốc thế kỷ 18, TS. Tucker phát hiện điểm bất ngờ trong cách Franklin diễn đạt.",
+    "explanation": "TRUE — In his original writings, Franklin described how the experiment could be done, never explicitly claiming he did it himself.",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m5_q6",
+    "mapId": 5,
+    "exerciseLabel": "Exercise 5 • NASA Debate (Scroll 6/6)",
+    "scrollTitle": "NASA Archive File #06 — True / False",
+    "type": "tf",
+    "prompt": "Dr. Tucker successfully recreated Franklin's experiment using an identical 18th-century kite.",
+    "options": [
+      "TRUE",
+      "FALSE"
+    ],
+    "answerIndex": 1,
+    "hint": "Gợi ý: Thí nghiệm tái hiện của TS. Tucker với chiếc diều thế kỷ 18 đã thất bại — chuyện gì xảy ra với chiếc diều?",
+    "explanation": "FALSE — The identical 18th-century replica kite couldn't even fly!",
+    "kpFirstTry": 100,
+    "kpRetry": 50
+  },
+  {
+    "id": "m6_q1",
+    "mapId": 6,
+    "exerciseLabel": "Exercise 6 • Grand Scroll of Wisdom",
+    "scrollTitle": "THE GRAND SCROLL — BENJAMIN FRANKLIN",
+    "type": "grand_quote",
+    "prompt": "“Hard work is the mother of good luck.”",
+    "subPrompt": "Nhiệm vụ lớp học (30 giây): Chọn 1 bạn trong lớp giải thích ý nghĩa câu danh ngôn trên và liên hệ với việc học lớp 11 để nhận +300 Bonus KP!",
+    "hint": "Gợi ý: May mắn không tự nhiên rơi xuống — chính sự nỗ lực, kiên trì học tập mỗi ngày mới tạo ra cơ hội và thành công!",
+    "explanation": "Magnificent reflection! Hard work creates preparation, opportunities, and lasting success in Grade 11 and beyond.",
+    "kpFirstTry": 300,
+    "kpRetry": 300
+  }
+]

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Unit 5I: Benjamin Franklin — Pixel Adventure Quest</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #0d0a12;
+        font-family: 'Chakra Petch', 'VT323', 'Courier New', monospace;
+        color: #fff6e0;
+      }
+      #game-container {
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        background: radial-gradient(circle at center, #1b1526 0%, #0a0810 100%);
+      }
+      canvas {
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        box-shadow: 0 24px 72px rgba(0, 0, 0, 0.78), 0 0 0 2px rgba(240, 198, 116, 0.22);
+      }
+      /* Font preloader trick so Phaser Canvas immediately renders bundled web fonts */
+      .font-preload {
+        position: absolute;
+        left: -9999px;
+        top: -9999px;
+        opacity: 0;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="font-preload">
+      <span style="font-family: 'Chakra Petch'; font-weight: 600">Tiếng Anh 11 Quảng Trường Đỉnh Đồi ăâđêôơư</span>
+      <span style="font-family: 'Chakra Petch'; font-weight: 700">Tiếng Anh 11 Quảng Trường Đỉnh Đồi ăâđêôơư</span>
+      <span style="font-family: 'Chakra Petch'; font-weight: 600; font-style: italic">Hard work is the mother of good luck</span>
+      <span style="font-family: 'VT323'; font-weight: 400">Tiếng Anh 11 Quảng Trường ăâđêôơư</span>
+      <span style="font-family: 'Silkscreen'; font-weight: 400">UNIT 5I QUEST 0123456789</span>
+      <span style="font-family: 'Silkscreen'; font-weight: 700">UNIT 5I QUEST 0123456789</span>
+    </div>
+    <div id="game-container"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
