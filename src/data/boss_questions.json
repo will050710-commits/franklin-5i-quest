@@ -1,0 +1,117 @@
+[
+  {
+    "id": "boss_q1",
+    "round": 1,
+    "type": "mcq",
+    "prompt": "Complete Benjamin Franklin's famous quote (Exercise 6):\n“________ is the mother of good luck.”",
+    "subPrompt": "Chọn đáp án đúng để vung Trượng Phép tấn công Lord Fortuna!",
+    "options": [
+      "A. Pure talent",
+      "B. Hard work",
+      "C. Great wealth",
+      "D. Secret magic"
+    ],
+    "answerIndex": 1,
+    "hint": "Gợi ý: Câu danh ngôn nổi tiếng ở cuối bài Unit 5I — 'Sự chăm chỉ / nỗ lực' là mẹ của may mắn!",
+    "explanation": "“Hard work is the mother of good luck.” — Benjamin Franklin!",
+    "kpReward": 100
+  },
+  {
+    "id": "boss_q2",
+    "round": 2,
+    "type": "mcq",
+    "prompt": "What does “Hard work is the mother of good luck” truly mean?",
+    "subPrompt": "Ý nghĩa cốt lõi của câu danh ngôn trong Exercise 6 là gì?",
+    "options": [
+      "A. Lucky people never need to study or prepare",
+      "B. Consistent effort and preparation create lucky opportunities",
+      "C. Success depends only on being born wealthy",
+      "D. Working hard guarantees you will never make a mistake"
+    ],
+    "answerIndex": 1,
+    "hint": "Gợi ý: May mắn không tự rơi xuống — sự chuẩn bị kỹ lưỡng và nỗ lực bền bỉ sẽ tự tạo ra cơ hội!",
+    "explanation": "Exactly! Consistent effort and preparation create what others call 'good luck'.",
+    "kpReward": 100
+  },
+  {
+    "id": "boss_q3",
+    "round": 3,
+    "type": "short",
+    "prompt": "SHORT ANSWER: Type the missing English word (6 letters):\n“Hard work is the ________ of good luck.”",
+    "subPrompt": "Gõ từ tiếng Anh còn thiếu rồi nhấn Enter (hoặc bấm nút TẤN CÔNG)!",
+    "acceptedAnswers": [
+      "mother"
+    ],
+    "hint": "Gợi ý: Từ gồm 6 chữ cái bắt đầu bằng 'm' (nghĩa là 'người mẹ / nguồn cội').",
+    "explanation": "Direct hit! Hard work is the MOTHER of good luck.",
+    "kpReward": 120
+  },
+  {
+    "id": "boss_q4",
+    "round": 4,
+    "type": "mcq",
+    "prompt": "How did Benjamin Franklin's own life prove this quote?",
+    "subPrompt": "Chi tiết nào trong tiểu sử Unit 5I chứng minh điều này?",
+    "options": [
+      "A. He left school at 10, yet taught himself, worked tirelessly, and became a great inventor & statesman",
+      "B. He won a fortune by luck in Philadelphia at age 15",
+      "C. He inherited a giant newspaper empire from his father",
+      "D. He stopped learning completely after leaving school"
+    ],
+    "answerIndex": 0,
+    "hint": "Gợi ý: Nhớ mốc 1716 ở Map 2 — dù phải nghỉ học năm 10 tuổi, ông tự học và lao động không ngừng nghỉ!",
+    "explanation": "Brilliant! Leaving school at 10 didn't stop him — self-study and tireless hard work shaped his legacy.",
+    "kpReward": 100
+  },
+  {
+    "id": "boss_q5",
+    "round": 5,
+    "type": "short",
+    "prompt": "FINAL STRIKE (Grade 11 Connection): Type 1 English word showing how students turn hard work into good luck before exams!",
+    "subPrompt": "VD: study, practice, prepare, effort, focus, review, discipline... (hoặc bấm gợi ý / chấp nhận câu nói của lớp!)",
+    "acceptedAnswers": [
+      "study",
+      "studying",
+      "practice",
+      "practise",
+      "practicing",
+      "prepare",
+      "preparation",
+      "preparing",
+      "effort",
+      "focus",
+      "review",
+      "revise",
+      "revision",
+      "discipline",
+      "perseverance",
+      "persistence",
+      "dedication",
+      "consistency",
+      "diligence",
+      "work",
+      "hard work",
+      "hardwork",
+      "learn",
+      "learning",
+      "read",
+      "reading",
+      "try",
+      "trying",
+      "plan",
+      "planning",
+      "patience",
+      "determination"
+    ],
+    "quickSuggestions": [
+      "practice",
+      "prepare",
+      "effort",
+      "focus",
+      "discipline"
+    ],
+    "hint": "Gợi ý: Các động từ/danh từ như study, practice, prepare, effort, focus, review, determination...",
+    "explanation": "CRITICAL FINISHER! In Grade 11, daily effort and preparation turn every exam challenge into 'good luck'!",
+    "kpReward": 150
+  }
+]

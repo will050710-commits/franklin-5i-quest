@@ -1549,6 +1549,377 @@ def generate_ui():
     print("Generated UI assets")
 
 
+def generate_boss_fortuna():
+    """
+    128x128px per frame, 6 frames (768x128) — LORD FORTUNA, PHANTOM OF BLIND LUCK.
+    0-1: Hovering idle (cape + roulette crown floating)
+    2-3: Dark crimson-violet storm cast windup & strike
+    4:   Hurt flash recoil (white-gold stagger)
+    5:   Defeated cracking silhouette
+    """
+    sheet = Image.new("RGBA", (128 * 6, 128), (0, 0, 0, 0))
+    c_cloak_dk = hex_rgba("#1f1130")
+    c_cloak = hex_rgba("#381d52")
+    c_cloak_hi = hex_rgba("#5a3080")
+    c_trim = P["gold1"]
+    c_trim_hi = P["gold3"]
+    c_trim_dk = P["gold_dk"]
+    c_crim = P["crimson1"]
+    c_crim_hi = P["crimson_hi"]
+    c_eye = hex_rgba("#ffe96b")
+    c_eye_atk = hex_rgba("#ff4d6d")
+    out = P["outline"]
+
+    for f in range(6):
+        img = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+
+        hover = -3 if f == 1 else (2 if f == 2 else (-5 if f == 3 else (4 if f == 4 else 0)))
+        dx = 6 if f == 4 else 0
+        attacking = f in (2, 3)
+        hurt = f == 4
+        defeated = f == 5
+
+        cx = 64 + dx
+        cy = 58 + hover
+
+        # Ground hovering shadow ellipse
+        d.ellipse([30, 112, 98, 124], fill=(12, 6, 22, 130))
+
+        # Floating Spinning Golden Roulette / Fate Halo behind Boss!
+        halo_r = 44 if attacking else 40
+        rot = f * 0.45
+        d.ellipse([cx - halo_r, cy - halo_r - 6, cx + halo_r, cy + halo_r - 6], outline=c_trim_dk, width=4)
+        d.ellipse([cx - halo_r + 2, cy - halo_r - 4, cx + halo_r - 2, cy + halo_r - 8], outline=c_crim_hi if attacking else c_trim, width=2)
+        for k in range(8):
+            a = rot + k * (math.pi / 4)
+            sx = int(cx + math.cos(a) * halo_r)
+            sy = int((cy - 6) + math.sin(a) * halo_r)
+            col = c_crim_hi if (attacking and k % 2 == 0) else c_trim_hi
+            d.rectangle([sx - 3, sy - 3, sx + 3, sy + 3], fill=col, outline=out)
+
+        # Flowing tattered royal phantom cloak
+        cloak_poly = [
+            (cx - 26, cy - 12),
+            (cx + 26, cy - 12),
+            (cx + 42, cy + 44),
+            (cx + 28, cy + 52 + (2 if f % 2 == 0 else -2)),
+            (cx + 12, cy + 42),
+            (cx, cy + 54 + (-2 if f % 2 == 0 else 2)),
+            (cx - 14, cy + 42),
+            (cx - 30, cy + 52 + (2 if f % 2 == 0 else -2)),
+            (cx - 42, cy + 44),
+        ]
+        d.polygon(cloak_poly, fill=c_cloak_dk, outline=out)
+        # Inner royal crimson lining & mantle folds
+        d.polygon([
+            (cx - 20, cy - 8), (cx + 20, cy - 8),
+            (cx + 28, cy + 38), (cx, cy + 44), (cx - 28, cy + 38),
+        ], fill=c_cloak, outline=out)
+        d.polygon([
+            (cx - 12, cy - 6), (cx + 12, cy - 6),
+            (cx + 14, cy + 34), (cx, cy + 40), (cx - 14, cy + 34),
+        ], fill=c_crim, outline=c_trim_dk)
+        # Golden chest sigil (broken luck hourglass/diamond)
+        d.polygon([(cx, cy + 2), (cx + 9, cy + 14), (cx, cy + 26), (cx - 9, cy + 14)], fill=c_trim, outline=out)
+        d.polygon([(cx, cy + 6), (cx + 5, cy + 14), (cx, cy + 22), (cx - 5, cy + 14)], fill=c_eye_atk if attacking else c_trim_hi)
+
+        # Armored Shoulder Pauldrons
+        for side in (-1, 1):
+            px0 = cx + side * 24
+            d.ellipse([px0 - 12, cy - 16, px0 + 12, cy + 2], fill=c_cloak_hi, outline=out)
+            d.arc([px0 - 12, cy - 16, px0 + 12, cy + 2], 180, 360, fill=c_trim, width=3)
+
+        # Outstretched Spellcasting Hands + Arcane Orbs
+        hand_y = cy - 12 if attacking else cy + 12
+        hand_spread = 42 if attacking else 34
+        for side in (-1, 1):
+            hx = cx + side * hand_spread
+            # Sleeve
+            d.line([(cx + side * 20, cy - 4), (hx, hand_y)], fill=c_cloak_hi, width=7)
+            d.ellipse([hx - 6, hand_y - 6, hx + 6, hand_y + 6], fill=P["marble2"], outline=out)
+            # Energy orb in palms!
+            orb_col = c_crim_hi if attacking else hex_rgba("#9c6bff")
+            orb_r = 9 if f == 3 else (7 if f == 2 else 5)
+            d.ellipse([hx - orb_r, hand_y - orb_r - 8, hx + orb_r, hand_y + orb_r - 8], fill=orb_col, outline=c_trim_hi if attacking else None)
+            d.ellipse([hx - 3, hand_y - 11, hx + 3, hand_y - 5], fill=P["white"])
+
+        # Deep Hood & Shadowed Phantom Face
+        d.polygon([
+            (cx, cy - 42),
+            (cx + 22, cy - 26),
+            (cx + 18, cy - 6),
+            (cx - 18, cy - 6),
+            (cx - 22, cy - 26),
+        ], fill=c_cloak, outline=out)
+        d.polygon([
+            (cx, cy - 36),
+            (cx + 15, cy - 24),
+            (cx + 13, cy - 10),
+            (cx - 13, cy - 10),
+            (cx - 15, cy - 24),
+        ], fill=hex_rgba("#12091c"), outline=c_cloak_hi)
+
+        # Glowing Menacing Eyes
+        eye_col = c_eye_atk if attacking else c_eye
+        if not defeated:
+            d.polygon([(cx - 10, cy - 20), (cx - 3, cy - 18), (cx - 6, cy - 15)], fill=eye_col)
+            d.polygon([(cx + 10, cy - 20), (cx + 3, cy - 18), (cx + 6, cy - 15)], fill=eye_col)
+            d.point([(cx - 6, cy - 18), (cx + 6, cy - 18)], fill=P["white"])
+        else:
+            # X eyes + golden cracks of defeat!
+            d.line([(cx - 9, cy - 21), (cx - 4, cy - 16)], fill=P["white"], width=2)
+            d.line([(cx - 4, cy - 21), (cx - 9, cy - 16)], fill=P["white"], width=2)
+            d.line([(cx + 4, cy - 21), (cx + 9, cy - 16)], fill=P["white"], width=2)
+            d.line([(cx + 9, cy - 21), (cx + 4, cy - 16)], fill=P["white"], width=2)
+            for cr in [(cx - 18, cy - 12, cx + 10, cy + 28), (cx + 16, cy - 6, cx - 12, cy + 36), (cx - 24, cy + 16, cx + 22, cy + 10)]:
+                d.line(cr, fill=P["gold3"], width=2)
+
+        # Floating Golden Crown above hood
+        d.polygon([
+            (cx - 14, cy - 38), (cx - 16, cy - 48), (cx - 6, cy - 42),
+            (cx, cy - 52), (cx + 6, cy - 42), (cx + 16, cy - 48), (cx + 14, cy - 38),
+        ], fill=c_trim, outline=out)
+        d.point([(cx, cy - 48), (cx - 12, cy - 44), (cx + 12, cy - 44)], fill=c_crim_hi)
+
+        # Hurt frame white-hot flash tint (spritefx impact discipline!)
+        if hurt:
+            px = img.load()
+            for y in range(128):
+                for x in range(128):
+                    r, g, b, a = px[x, y]
+                    if a > 120:
+                        px[x, y] = (
+                            min(255, int(r * 0.35 + 255 * 0.65)),
+                            min(255, int(g * 0.35 + 245 * 0.65)),
+                            min(255, int(b * 0.35 + 210 * 0.65)),
+                            a,
+                        )
+
+        sheet.paste(img, (f * 128, 0))
+
+    sheet.save(os.path.join(SPRITES_DIR, "boss_fortuna.png"))
+    print("Generated boss_fortuna.png")
+
+
+def generate_staff_fp():
+    """
+    First-Person Magic Lightning Staff (96x128px per frame, 4 frames = 384x128).
+    0: Idle held ready
+    1: Charge pull-back (crystal flaring bright cyan-gold)
+    2: Thrust cast release (blazing orb + electric corona!)
+    3: Recoil recovery sparks
+    """
+    sheet = Image.new("RGBA", (96 * 4, 128), (0, 0, 0, 0))
+    out = P["outline"]
+    cloak = hex_rgba("#2b5c6e")
+    cloak_hi = hex_rgba("#428094")
+
+    for f in range(4):
+        img = Image.new("RGBA", (96, 128), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+
+        # Slight pose offsets per frame
+        ox = [0, 8, -10, 4][f]
+        oy = [0, 8, -14, 5][f]
+        flare = [0, 1, 2, 1][f]
+
+        # Diagonal hardwood staff shaft extending from bottom-right up-left toward crosshair!
+        bx, by = 78 + ox, 126 + oy
+        tx, ty = 34 + ox, 34 + oy
+        d.line([(bx, by), (tx, ty)], fill=out, width=14)
+        d.line([(bx, by), (tx, ty)], fill=P["wood1"], width=10)
+        d.line([(bx - 2, by), (tx - 2, ty)], fill=P["wood3"], width=4)
+
+        # Ornate brass conductor coils (Franklin's lightning rod motif!)
+        for t_step in (0.28, 0.44, 0.72):
+            rx = int(bx + (tx - bx) * t_step)
+            ry = int(by + (ty - by) * t_step)
+            d.ellipse([rx - 8, ry - 5, rx + 8, ry + 5], fill=P["gold1"], outline=out)
+            d.line([(rx - 5, ry - 2), (rx + 5, ry - 2)], fill=P["gold3"], width=2)
+
+        # Brass cradle prongs holding the Lightning Crystal Orb at staff tip
+        d.arc([tx - 16, ty - 16, tx + 16, ty + 16], 35, 225, fill=out, width=7)
+        d.arc([tx - 15, ty - 15, tx + 15, ty + 15], 35, 225, fill=P["gold1"], width=4)
+        # Hanging mini golden key charm on the staff!
+        d.line([(tx + 8, ty + 10), (tx + 14, ty + 20)], fill=P["gold2"], width=2)
+        d.ellipse([tx + 11, ty + 18, tx + 17, ty + 24], fill=P["gold1"], outline=out)
+
+        # Glowing Crystal Orb!
+        orb_r = 12 + flare * 3
+        if flare >= 1:
+            d.ellipse([tx - orb_r - 8, ty - orb_r - 8, tx + orb_r + 8, ty + orb_r + 8], fill=(94, 230, 255, 110 if flare == 1 else 185))
+        d.ellipse([tx - orb_r, ty - orb_r, tx + orb_r, ty + orb_r], fill=P["crt_c"], outline=out)
+        d.ellipse([tx - orb_r + 3, ty - orb_r + 3, tx + orb_r - 3, ty + orb_r - 3], fill=P["gold3"] if flare == 2 else P["white"])
+        d.ellipse([tx - 5, ty - 5, tx + 2, ty + 2], fill=P["white"])
+
+        # Jagged pixel lightning arcs on charge/cast frames!
+        if flare >= 1:
+            bolts = [
+                [(tx - 16, ty - 12), (tx - 24, ty - 4), (tx - 18, ty + 6)],
+                [(tx + 14, ty - 16), (tx + 24, ty - 8), (tx + 18, ty + 2)],
+                [(tx - 6, ty - 20), (tx + 4, ty - 28), (tx + 12, ty - 18)],
+            ]
+            for pts in bolts:
+                d.line(pts, fill=P["white"] if flare == 2 else P["gold3"], width=2)
+
+        # Wanderer's gloved right hand & teal cloak sleeve gripping bottom-right shaft
+        hx, hy = 66 + ox, 98 + oy
+        d.rounded_rectangle([hx - 4, hy + 8, hx + 28, 127], radius=6, fill=cloak, outline=out, width=2)
+        d.line([(hx + 2, hy + 12), (hx + 22, hy + 12)], fill=P["gold1"], width=3)
+        d.rounded_rectangle([hx - 12, hy - 10, hx + 12, hy + 14], radius=6, fill=P["wood2"], outline=out, width=2)
+        for fy in (-6, 0, 6):
+            d.rounded_rectangle([hx - 14, hy + fy - 2, hx - 2, hy + fy + 3], radius=2, fill=P["wood3"], outline=out)
+
+        sheet.paste(img, (f * 96, 0))
+
+    sheet.save(os.path.join(SPRITES_DIR, "staff_fp.png"))
+    print("Generated staff_fp.png")
+
+
+def generate_cutin_frames():
+    """
+    3 Multi-Angle 16-bit Cinematic Cut-In Insert Panels (160x90px each = 480x90):
+      0: Low-angle Chest Clasp Close-Up (hand reaching for glowing lock!)
+      1: Hero Eyes & Red Scarf Dramatic Reaction Cut-In
+      2: Boss Lord Fortuna Low-Angle Eye Ignition Cut-In
+    """
+    sheet = Image.new("RGBA", (160 * 3, 90), (0, 0, 0, 0))
+    out = P["outline"]
+
+    # --- Frame 0: Dramatic Close-Up of Chest Lock + Hand + Escaping Gold Rays ---
+    f0 = Image.new("RGBA", (160, 90), hex_rgba("#160e1f"))
+    d = ImageDraw.Draw(f0)
+    # Speed lines background
+    for y in range(4, 88, 6):
+        d.line([(0, y), (159, y)], fill=hex_rgba("#291a36"), width=1)
+    # Giant angled chest lid & golden latch
+    d.polygon([(38, 18), (148, 8), (156, 48), (44, 58)], fill=P["wood3"], outline=out)
+    d.polygon([(44, 58), (156, 48), (156, 88), (48, 88)], fill=P["wood1"], outline=out)
+    # Blazing light crack escaping between lid & base!
+    d.line([(44, 58), (156, 48)], fill=P["gold3"], width=6)
+    d.line([(44, 58), (156, 48)], fill=P["white"], width=2)
+    # Radiant light shafts
+    d.polygon([(70, 54), (92, 52), (55, 2), (24, 2)], fill=(255, 240, 150, 90))
+    d.polygon([(110, 50), (132, 48), (150, 2), (120, 2)], fill=(255, 240, 150, 90))
+    # Ornate golden clasp
+    d.rounded_rectangle([86, 40, 114, 68], radius=4, fill=P["gold1"], outline=out, width=2)
+    d.rectangle([97, 48, 103, 60], fill=out)
+    # Wanderer's gloved hand reaching in from bottom-left!
+    d.polygon([(0, 62), (48, 46), (62, 54), (56, 68), (0, 88)], fill=hex_rgba("#2b5c6e"), outline=out)
+    d.rounded_rectangle([46, 42, 74, 60], radius=5, fill=hex_rgba("#f5cba7"), outline=out, width=2)
+    sheet.paste(f0, (0, 0))
+
+    # --- Frame 1: Hero Eyes / Scarf Dramatic Anime Cut-In ---
+    f1 = Image.new("RGBA", (160, 90), hex_rgba("#172838"))
+    d = ImageDraw.Draw(f1)
+    for y in range(2, 88, 5):
+        d.line([(0, y), (159, y)], fill=hex_rgba("#223e54"), width=2)
+    # Hat shadow brim across top
+    d.polygon([(0, 0), (159, 0), (159, 28), (0, 18)], fill=hex_rgba("#1c3d4a"), outline=out)
+    d.line([(0, 18), (159, 28)], fill=P["gold1"], width=2)
+    # Face band
+    d.rectangle([20, 22, 140, 74], fill=hex_rgba("#f5cba7"), outline=out)
+    # Determined crisp pixel eyes reflecting golden treasure light!
+    for ex in (48, 100):
+        d.rectangle([ex, 36, ex + 24, 56], fill=P["white"], outline=out, width=2)
+        d.rectangle([ex + 6, 39, ex + 19, 54], fill=hex_rgba("#24171d"))
+        d.rectangle([ex + 9, 42, ex + 15, 48], fill=P["gold1"])
+        d.rectangle([ex + 15, 39, ex + 19, 43], fill=P["white"])
+    # Flowing red scarf at bottom
+    d.polygon([(0, 68), (159, 62), (159, 89), (0, 89)], fill=hex_rgba("#d94e3b"), outline=out)
+    d.line([(0, 73), (159, 68)], fill=hex_rgba("#f57a5b"), width=3)
+    sheet.paste(f1, (160, 0))
+
+    # --- Frame 2: Boss Lord Fortuna Low-Angle Eye Ignition Cut-In ---
+    f2 = Image.new("RGBA", (160, 90), hex_rgba("#140821"))
+    d = ImageDraw.Draw(f2)
+    for y in range(3, 88, 5):
+        d.line([(0, y), (159, y)], fill=hex_rgba("#2b1240"), width=1)
+    # Hood silhouette framing glowing eyes
+    d.polygon([(0, 0), (159, 0), (140, 89), (20, 89)], fill=hex_rgba("#241038"), outline=out)
+    d.polygon([(22, 16), (138, 16), (124, 84), (36, 84)], fill=hex_rgba("#0d0614"))
+    # Golden crown rim at top
+    d.polygon([(35, 16), (48, 2), (68, 14), (80, 0), (92, 14), (112, 2), (125, 16)], fill=P["gold1"], outline=out)
+    # Blazing crimson-gold eyes with horizontal light flare!
+    d.line([(10, 48), (150, 48)], fill=(255, 80, 110, 140), width=4)
+    d.polygon([(40, 38), (72, 48), (52, 58)], fill=P["crimson_hi"], outline=P["gold3"])
+    d.polygon([(120, 38), (88, 48), (108, 58)], fill=P["crimson_hi"], outline=P["gold3"])
+    d.ellipse([52, 44, 62, 52], fill=P["white"])
+    d.ellipse([98, 44, 108, 52], fill=P["white"])
+    sheet.paste(f2, (320, 0))
+
+    sheet.save(os.path.join(SPRITES_DIR, "cutin_frames.png"))
+    print("Generated cutin_frames.png")
+
+
+def generate_soul_heart():
+    """
+    Undertale-inspired Pixel SOUL Heart (32x32px x 4 frames = 128x32):
+      0: Intact crimson pixel heart
+      1: Cracked split heart (dramatic jagged split!)
+      2: Heart shard A
+      3: Heart shard B
+    """
+    sheet = Image.new("RGBA", (128, 32), (0, 0, 0, 0))
+    heart_c = hex_rgba("#ff1e2d")
+    heart_hi = hex_rgba("#ff7580")
+    heart_dk = hex_rgba("#a80d1a")
+
+    # 16x14 crisp pixel heart bitmap (scaled 2x cleanly into 32x32!)
+    pattern = [
+        "..xxxx....xxxx..",
+        ".xxxxxx..xxxxxx.",
+        "xxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxx",
+        ".xxxxxxxxxxxxxx.",
+        "..xxxxxxxxxxxx..",
+        "...xxxxxxxxxx...",
+        "....xxxxxxxx....",
+        ".....xxxxxx.....",
+        "......xxxx......",
+        ".......xx.......",
+    ]
+
+    # Frame 0: Intact
+    f0 = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    d0 = ImageDraw.Draw(f0)
+    for r, row in enumerate(pattern):
+        for c, ch in enumerate(row):
+            if ch == "x":
+                col = heart_hi if (r in (1, 2) and c in (2, 3, 10, 11)) else (heart_dk if r >= 9 else heart_c)
+                d0.rectangle([c * 2, 3 + r * 2, c * 2 + 1, 3 + r * 2 + 1], fill=col)
+    sheet.paste(f0, (0, 0))
+
+    # Frame 1: Split down the jagged center!
+    f1 = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    d1 = ImageDraw.Draw(f1)
+    for r, row in enumerate(pattern):
+        split_col = 8 + (1 if r % 3 == 0 else (-1 if r % 3 == 1 else 0))
+        for c, ch in enumerate(row):
+            if ch == "x":
+                shift = -2 if c < split_col else 2
+                col = heart_c if r < 9 else heart_dk
+                px0 = c * 2 + shift
+                if 0 <= px0 <= 30:
+                    d1.rectangle([px0, 3 + r * 2, px0 + 1, 3 + r * 2 + 1], fill=col)
+    sheet.paste(f1, (32, 0))
+
+    # Frame 2 & 3: Heart shards for shatter burst!
+    f2 = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    ImageDraw.Draw(f2).polygon([(12, 10), (20, 13), (17, 22), (10, 18)], fill=heart_c, outline=heart_hi)
+    sheet.paste(f2, (64, 0))
+
+    f3 = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    ImageDraw.Draw(f3).polygon([(14, 11), (22, 16), (13, 21)], fill=heart_c, outline=heart_dk)
+    sheet.paste(f3, (96, 0))
+
+    sheet.save(os.path.join(SPRITES_DIR, "soul_heart.png"))
+    print("Generated soul_heart.png")
+
+
 if __name__ == "__main__":
     generate_tileset()
     generate_wanderer()
@@ -1558,4 +1929,8 @@ if __name__ == "__main__":
     generate_vfx()
     generate_props_anim()
     generate_ui()
+    generate_boss_fortuna()
+    generate_staff_fp()
+    generate_cutin_frames()
+    generate_soul_heart()
     print("ALL PIXEL ART ASSETS GENERATED SUCCESSFULLY!")

@@ -35,10 +35,26 @@ export interface MapMeta {
   widthTiles: number;
   heightTiles: number;
   chestCount: number;
-  bgmKey: 'bgm_adventure' | 'bgm_lab';
+  bgmKey: 'bgm_adventure' | 'bgm_lab' | 'bgm_boss';
   ambientTheme: 'petals' | 'harbor' | 'autumn' | 'storm' | 'nasa' | 'sunset';
   accentColor: string;
   bgColor: string;
+  isBossStage?: boolean;
+}
+
+export interface BossQuestion {
+  id: string;
+  round: number;
+  type: 'mcq' | 'short';
+  prompt: string;
+  subPrompt?: string;
+  options?: string[];
+  answerIndex?: number;
+  acceptedAnswers?: string[];
+  quickSuggestions?: string[];
+  hint: string;
+  explanation: string;
+  kpReward: number;
 }
 
 export interface ChestEntity {
@@ -69,6 +85,8 @@ export const GameEvents = {
   KP_UPDATED: 'ui:kp-updated',
   SHOW_FLOATING_KP: 'ui:show-floating-kp',
   SHOW_BANNER: 'ui:show-banner',
+  SHOW_CUTIN: 'ui:show-cutin',
+  HIDE_CUTIN: 'ui:hide-cutin',
   TOGGLE_MAP_HUB: 'ui:toggle-map-hub',
   JUMP_TO_MAP: 'game:jump-to-map',
   SHOW_VICTORY: 'ui:show-victory',

@@ -32,7 +32,8 @@ export class UIScene extends Phaser.Scene {
   private bannerText!: Phaser.GameObjects.Text;
   private bannerTimer?: Phaser.Time.TimerEvent;
 
-  // Modals
+  // Modals & Cut-Ins
+  private cutinContainer: Phaser.GameObjects.Container | null = null;
   private scrollModal: Phaser.GameObjects.Container | null = null;
   private hubModal: Phaser.GameObjects.Container | null = null;
   private victoryModal: Phaser.GameObjects.Container | null = null;
@@ -79,6 +80,8 @@ export class UIScene extends Phaser.Scene {
     this.game.events.on(GameEvents.DIM_TOGGLE, this.onDimToggle, this);
     this.game.events.on(GameEvents.OPEN_SCROLL_QUIZ, this.onOpenScrollQuiz, this);
     this.game.events.on(GameEvents.SHOW_BANNER, this.onShowBanner, this);
+    this.game.events.on(GameEvents.SHOW_CUTIN, this.onShowCutin, this);
+    this.game.events.on(GameEvents.HIDE_CUTIN, this.onHideCutin, this);
     this.game.events.on(GameEvents.TOGGLE_MAP_HUB, this.toggleMapHub, this);
     this.game.events.on(GameEvents.SHOW_VICTORY, this.showVictoryModal, this);
 
@@ -91,6 +94,8 @@ export class UIScene extends Phaser.Scene {
       this.game.events.off(GameEvents.DIM_TOGGLE, this.onDimToggle, this);
       this.game.events.off(GameEvents.OPEN_SCROLL_QUIZ, this.onOpenScrollQuiz, this);
       this.game.events.off(GameEvents.SHOW_BANNER, this.onShowBanner, this);
+      this.game.events.off(GameEvents.SHOW_CUTIN, this.onShowCutin, this);
+      this.game.events.off(GameEvents.HIDE_CUTIN, this.onHideCutin, this);
       this.game.events.off(GameEvents.TOGGLE_MAP_HUB, this.toggleMapHub, this);
       this.game.events.off(GameEvents.SHOW_VICTORY, this.showVictoryModal, this);
       this.input.keyboard?.off('keydown', this.handleQuizKeyboard, this);
@@ -290,6 +295,68 @@ export class UIScene extends Phaser.Scene {
     });
   }
 
+  private onShowCutin(payload: {
+    frame: number;
+    caption: string;
+    accent?: string;
+    side?: 'left' | 'right';
+  }): void {
+    this.onHideCutin();
+    const { width, height } = this.scale;
+    const isLeft = payload.side !== 'right';
+    const targetX = isLeft ? 236 : width - 236;
+    const startX = isLeft ? -260 : width + 260;
+    const y = height / 2 - 42;
+    const accentHex = payload.accent ?? '#ffd97d';
+    const accentNum = Phaser.Display.Color.HexStringToColor(accentHex).color;
+
+    const c = this.add.container(startX, y).setDepth(85);
+    this.cutinContainer = c;
+
+    const frameW = 384;
+    const frameH = 216;
+    const bg = this.add.graphics();
+    bg.fillStyle(0x100818, 0.96);
+    bg.fillRoundedRect(-frameW / 2 - 6, -frameH / 2 - 6, frameW + 12, frameH + 44, 8);
+    bg.lineStyle(4, accentNum, 1);
+    bg.strokeRoundedRect(-frameW / 2 - 6, -frameH / 2 - 6, frameW + 12, frameH + 44, 8);
+
+    const img = this.add
+      .image(0, 0, 'cutin_frames', payload.frame)
+      .setDisplaySize(frameW, frameH);
+
+    const cap = this.add
+      .text(0, frameH / 2 + 18, payload.caption, {
+        fontFamily: '"Silkscreen", monospace',
+        fontSize: '14px',
+        color: accentHex,
+      })
+      .setOrigin(0.5);
+
+    c.add([bg, img, cap]);
+    c.setAngle(isLeft ? -2.2 : 2.2);
+
+    this.tweens.add({
+      targets: c,
+      x: targetX,
+      duration: 210,
+      ease: 'Back.easeOut',
+    });
+  }
+
+  private onHideCutin(): void {
+    if (!this.cutinContainer) return;
+    const old = this.cutinContainer;
+    this.cutinContainer = null;
+    this.tweens.add({
+      targets: old,
+      alpha: 0,
+      scale: 0.9,
+      duration: 150,
+      onComplete: () => old.destroy(),
+    });
+  }
+
   private onMapLoaded(meta: MapMeta): void {
     this.closeHubModal();
     this.closeVictoryModal();
@@ -329,8 +396,11 @@ export class UIScene extends Phaser.Scene {
       btn.bg.lineStyle(2, isCurrent ? 0xf5c84c : done ? 0x52c779 : 0x524261, 1);
       btn.bg.strokeRoundedRect(bx - pillW / 2, y - pillH / 2, pillW, pillH, 6);
 
-      btn.label.setText(done ? `[${btn.id}] Ex.${btn.id} ✓` : `[${btn.id}] Ex.${btn.id}`);
-      btn.label.setColor(isCurrent ? '#ffe885' : done ? '#8af0aa' : '#c9bdd6');
+      const baseText = btn.id === 6 ? `[6] BOSS` : `[${btn.id}] Ex.${btn.id}`;
+      btn.label.setText(done ? `${baseText} ✓` : baseText);
+      btn.label.setColor(
+        isCurrent ? '#ffe885' : done ? '#8af0aa' : btn.id === 6 ? '#ff9ca8' : '#c9bdd6'
+      );
     });
   }
 

@@ -12,6 +12,8 @@ class GameStateStore {
   public firstTryCount = 0;
   public retryCount = 0;
   public isMuted = false;
+  public bossBestCorrect = 0;
+  public bossDefeated = false;
 
   private openedChests = new Set<string>();
   private unlockedPortals = new Set<number>();
@@ -23,8 +25,20 @@ class GameStateStore {
     this.maxCombo = 0;
     this.firstTryCount = 0;
     this.retryCount = 0;
+    this.bossBestCorrect = 0;
+    this.bossDefeated = false;
     this.openedChests.clear();
     this.unlockedPortals.clear();
+  }
+
+  public recordBossResult(correctCount: number, kpAwarded: number, defeated: boolean): void {
+    if (correctCount > this.bossBestCorrect) {
+      this.bossBestCorrect = correctCount;
+    }
+    if (defeated) {
+      this.bossDefeated = true;
+    }
+    this.totalKP += kpAwarded;
   }
 
   public getQuestionById(id: string): QuestionData | undefined {
@@ -61,6 +75,9 @@ class GameStateStore {
   }
 
   public getMapOpenedCount(mapId: number): number {
+    if (mapId === 6) {
+      return this.bossBestCorrect;
+    }
     const mapQuestions = this.getQuestionsForMap(mapId);
     return mapQuestions.filter((q) => this.openedChests.has(q.id)).length;
   }
@@ -71,6 +88,9 @@ class GameStateStore {
   }
 
   public isMapComplete(mapId: number): boolean {
+    if (mapId === 6) {
+      return this.bossDefeated;
+    }
     return this.getMapOpenedCount(mapId) >= this.getMapTotalCount(mapId);
   }
 
@@ -83,11 +103,13 @@ class GameStateStore {
   }
 
   public getTotalOpenedChests(): number {
-    return this.openedChests.size;
+    const worldChests = Array.from(this.openedChests).filter((id) => !id.startsWith('m6_')).length;
+    return worldChests + this.bossBestCorrect;
   }
 
   public getTotalChests(): number {
-    return ALL_QUESTIONS.length;
+    const worldTotal = ALL_QUESTIONS.filter((q) => q.mapId !== 6).length;
+    return worldTotal + 5;
   }
 }
 

@@ -299,9 +299,16 @@ export class TitleScene extends Phaser.Scene {
     gameState.currentMapId = mapId;
     this.cameras.main.fadeOut(280, 12, 8, 18);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      this.scene.start('WorldScene', { mapId });
-      if (!this.scene.isActive('UIScene')) {
-        this.scene.launch('UIScene');
+      if (mapId === 6) {
+        if (this.scene.isActive('UIScene')) {
+          this.scene.stop('UIScene');
+        }
+        this.scene.start('BossScene');
+      } else {
+        this.scene.start('WorldScene', { mapId });
+        if (!this.scene.isActive('UIScene')) {
+          this.scene.launch('UIScene');
+        }
       }
     });
   }

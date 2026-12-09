@@ -79,6 +79,22 @@ export class BootScene extends Phaser.Scene {
       frameWidth: 32,
       frameHeight: 32,
     });
+    this.load.spritesheet('boss_fortuna', 'assets/sprites/boss_fortuna.png', {
+      frameWidth: 128,
+      frameHeight: 128,
+    });
+    this.load.spritesheet('staff_fp', 'assets/sprites/staff_fp.png', {
+      frameWidth: 96,
+      frameHeight: 128,
+    });
+    this.load.spritesheet('cutin_frames', 'assets/sprites/cutin_frames.png', {
+      frameWidth: 160,
+      frameHeight: 90,
+    });
+    this.load.spritesheet('soul_heart', 'assets/sprites/soul_heart.png', {
+      frameWidth: 32,
+      frameHeight: 32,
+    });
 
     // UI Assets
     this.load.image('scroll_panel', 'assets/ui/scroll_panel_9slice.png');
@@ -101,6 +117,15 @@ export class BootScene extends Phaser.Scene {
       'sfx_victory',
       'bgm_adventure',
       'bgm_lab',
+      'bgm_boss',
+      'sfx_staff_charge',
+      'sfx_staff_beam',
+      'sfx_boss_hit',
+      'sfx_boss_attack',
+      'sfx_soul_crack',
+      'sfx_soul_shatter',
+      'sfx_voice_blip',
+      'sfx_undertale_gameover',
     ];
     for (const key of audioKeys) {
       this.load.audio(key, `assets/audio/${key}.wav`);
@@ -235,6 +260,48 @@ export class BootScene extends Phaser.Scene {
       frames: this.anims.generateFrameNumbers('props_anim', { start: 4, end: 7 }),
       frameRate: 8,
       repeat: -1,
+    });
+
+    // Boss Stage: Lord Fortuna animations
+    this.anims.create({
+      key: 'boss_idle',
+      frames: this.anims.generateFrameNumbers('boss_fortuna', { start: 0, end: 1 }),
+      frameRate: 3,
+      repeat: -1,
+    });
+    this.anims.create({
+      key: 'boss_attack',
+      frames: this.anims.generateFrameNumbers('boss_fortuna', { start: 2, end: 3 }),
+      frameRate: 8,
+      repeat: 1,
+    });
+    this.anims.create({
+      key: 'boss_hurt',
+      frames: [{ key: 'boss_fortuna', frame: 4 }],
+      frameRate: 1,
+    });
+    this.anims.create({
+      key: 'boss_defeated',
+      frames: [{ key: 'boss_fortuna', frame: 5 }],
+      frameRate: 1,
+    });
+
+    // First-Person Magic Staff animations
+    this.anims.create({
+      key: 'staff_idle',
+      frames: [{ key: 'staff_fp', frame: 0 }],
+      frameRate: 1,
+    });
+    this.anims.create({
+      key: 'staff_charge',
+      frames: [{ key: 'staff_fp', frame: 1 }],
+      frameRate: 1,
+    });
+    this.anims.create({
+      key: 'staff_cast',
+      frames: this.anims.generateFrameNumbers('staff_fp', { start: 2, end: 3 }),
+      frameRate: 10,
+      repeat: 0,
     });
   }
 }

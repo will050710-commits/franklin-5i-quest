@@ -12,7 +12,7 @@ class AudioManagerService {
     this.soundManager.mute = gameState.isMuted;
   }
 
-  public playBgm(key: 'bgm_adventure' | 'bgm_lab'): void {
+  public playBgm(key: 'bgm_adventure' | 'bgm_lab' | 'bgm_boss'): void {
     if (!this.soundManager) return;
     if (this.currentBgmKey === key && this.currentBgm && this.currentBgm.isPlaying) {
       return;
@@ -32,6 +32,15 @@ class AudioManagerService {
       volume: this.baseBgmVolume,
     });
     this.currentBgm.play();
+  }
+
+  public stopBgm(): void {
+    if (this.currentBgm) {
+      this.currentBgm.stop();
+      this.currentBgm.destroy();
+      this.currentBgm = null;
+    }
+    this.currentBgmKey = null;
   }
 
   public duckBgm(ducked: boolean): void {

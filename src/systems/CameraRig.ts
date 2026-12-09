@@ -51,7 +51,8 @@ export class CameraRig {
     worldY: number,
     zoomMultiplier: number,
     durationMs: number,
-    ease = 'Cubic.easeInOut'
+    ease = 'Cubic.easeInOut',
+    rotationRad?: number
   ): Promise<void> {
     return new Promise((resolve) => {
       this.applyWorldBounds(false);
@@ -75,9 +76,14 @@ export class CameraRig {
         },
       });
 
+      const camProps: Record<string, number> = { zoom: targetZoom };
+      if (rotationRad !== undefined) {
+        camProps.rotation = rotationRad;
+      }
+
       this.scene.tweens.add({
         targets: this.cam,
-        zoom: targetZoom,
+        ...camProps,
         duration: durationMs,
         ease,
         onComplete: () => resolve(),
@@ -119,9 +125,11 @@ export class CameraRig {
       this.scene.tweens.add({
         targets: this.cam,
         zoom: this.baseZoom,
+        rotation: 0,
         duration: durationMs,
         ease: 'Cubic.easeInOut',
         onComplete: () => {
+          this.cam.setRotation(0);
           this.followPlayer(player, false);
           resolve();
         },
@@ -137,6 +145,10 @@ export class CameraRig {
 
   public flashWhite(durationMs = 80, alpha = 0.72): void {
     this.cam.flash(durationMs, 255, 252, 232, true, undefined, alpha);
+  }
+
+  public setRotationInstant(rad: number): void {
+    this.cam.setRotation(rad);
   }
 
   public hitstop(durationMs = 40): Promise<void> {

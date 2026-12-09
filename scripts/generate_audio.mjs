@@ -355,6 +355,182 @@ function genBgmLab() {
   saveWav('bgm_lab.wav', out);
 }
 
+function genStaffCharge() {
+  const dur = 0.36;
+  const n = Math.floor(SR * dur);
+  const out = new Float32Array(n);
+  let phase = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const p = t / dur;
+    const freq = 320 + 980 * Math.pow(p, 1.8);
+    phase += freq / SR;
+    const env = Math.min(1, t / 0.02) * (0.4 + 0.6 * p);
+    out[i] = (0.5 * tri(phase) + 0.35 * sq(phase * 1.5, 0.25) + 0.15 * sine(phase * 2)) * env;
+  }
+  saveWav('sfx_staff_charge.wav', out);
+}
+
+function genStaffBeam() {
+  const dur = 0.72;
+  const n = Math.floor(SR * dur);
+  const out = new Float32Array(n);
+  const rng = mulberry32(551);
+  let lp = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const raw = rng() * 2 - 1;
+    lp = lp * 0.8 + raw * 0.2;
+    const impact = Math.sin(2 * Math.PI * (190 * Math.exp(-t * 14) + 55) * t) * Math.exp(-t * 9) * 0.9;
+    const crackle = raw * Math.exp(-t * 6.5) * 0.42;
+    const zap = sq((880 - 380 * t) * t, 0.25) * Math.exp(-t * 4.5) * 0.38;
+    const choir = (sine(587.33 * t) + sine(880 * t) + sine(1174.66 * t)) * 0.14 * Math.exp(-t * 3.8);
+    out[i] = impact + crackle + lp * 0.25 * Math.exp(-t * 5) + zap + choir;
+  }
+  saveWav('sfx_staff_beam.wav', out);
+}
+
+function genBossHit() {
+  const dur = 0.42;
+  const n = Math.floor(SR * dur);
+  const out = new Float32Array(n);
+  const rng = mulberry32(808);
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const thud = Math.sin(2 * Math.PI * (130 * Math.exp(-t * 12) + 42) * t) * Math.exp(-t * 10);
+    const crunch = (rng() * 2 - 1) * Math.exp(-t * 18) * 0.45;
+    const ring = tri((340 - 140 * t) * t) * Math.exp(-t * 8) * 0.35;
+    out[i] = thud * 0.75 + crunch + ring;
+  }
+  saveWav('sfx_boss_hit.wav', out);
+}
+
+function genBossAttack() {
+  const dur = 0.58;
+  const n = Math.floor(SR * dur);
+  const out = new Float32Array(n);
+  const rng = mulberry32(666);
+  let phase = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const freq = 420 * Math.exp(-t * 4.2) + 72;
+    phase += freq / SR;
+    const slash = (rng() * 2 - 1) * Math.exp(-t * 9.5) * 0.52;
+    const growl = sq(phase, 0.5) * Math.exp(-t * 5.2) * 0.48;
+    out[i] = slash + growl;
+  }
+  saveWav('sfx_boss_attack.wav', out);
+}
+
+function genSoulCrack() {
+  const dur = 0.26;
+  const n = Math.floor(SR * dur);
+  const out = new Float32Array(n);
+  const rng = mulberry32(2015);
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const snap = (rng() * 2 - 1) * Math.exp(-t * 36) * 0.85;
+    const drop = sq((520 - 380 * t * 3) * t, 0.5) * Math.exp(-t * 22) * 0.55;
+    out[i] = snap + drop;
+  }
+  saveWav('sfx_soul_crack.wav', out);
+}
+
+function genSoulShatter() {
+  const dur = 0.85;
+  const n = Math.floor(SR * dur);
+  const out = new Float32Array(n);
+  const rng = mulberry32(2016);
+  const shards = [1046, 880, 740, 622, 523, 415];
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    out[i] += (rng() * 2 - 1) * Math.exp(-t * 7.5) * 0.65;
+  }
+  shards.forEach((freq, idx) => {
+    const s0 = Math.floor(idx * 0.032 * SR);
+    for (let i = s0; i < n; i++) {
+      const t = (i - s0) / SR;
+      out[i] += sq(freq * t, 0.25) * Math.exp(-t * 9.5) * 0.24;
+    }
+  });
+  saveWav('sfx_soul_shatter.wav', out);
+}
+
+function genVoiceBlip() {
+  const dur = 0.05;
+  const n = Math.floor(SR * dur);
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const env = Math.exp(-t * 48);
+    out[i] = (0.65 * sq(240 * t, 0.5) + 0.35 * tri(120 * t)) * env * 0.5;
+  }
+  saveWav('sfx_voice_blip.wav', out);
+}
+
+function genUndertaleGameover() {
+  const dur = 3.2;
+  const n = Math.floor(SR * dur);
+  const out = new Float32Array(n);
+  // Poignant slow Determination-inspired 8-bit piano/triangle progression
+  const notes = [
+    [0.0, 0.55, 64], [0.55, 0.55, 62], [1.1, 0.55, 60], [1.65, 0.55, 59],
+    [2.2, 0.95, 57], [0.0, 1.1, 45], [1.1, 1.1, 48], [2.2, 0.95, 45],
+  ];
+  for (const [start, length, midi] of notes) {
+    const freq = midiToHz(midi);
+    const s0 = Math.floor(start * SR);
+    const s1 = Math.min(n, Math.floor((start + length) * SR));
+    for (let i = s0; i < s1; i++) {
+      const t = (i - s0) / SR;
+      const env = Math.min(1, t / 0.025) * Math.exp(-t * 2.4);
+      out[i] += env * (0.42 * tri(freq * t) + 0.18 * sine(freq * 2 * t));
+    }
+  }
+  saveWav('sfx_undertale_gameover.wav', out);
+}
+
+function genBgmBoss() {
+  const stepS = 0.175;
+  const totalSteps = 64;
+  const n = Math.floor(SR * totalSteps * stepS);
+  const out = new Float32Array(n);
+  // Driving heroic 16-bit Final Boss Battle theme (D Minor / Phrygian energy!)
+  const lead = [
+    74, 0, 77, 81, 86, 0, 84, 81,  82, 0, 81, 79, 77, 0, 76, 0,
+    74, 77, 81, 86, 89, 0, 86, 84, 81, 0, 79, 77, 76, 0, 73, 0,
+    74, 0, 81, 81, 82, 0, 81, 79,  77, 0, 79, 81, 86, 0, 84, 0,
+    82, 81, 79, 77, 76, 79, 77, 76, 74, 0, 73, 0, 74, 0, 0, 0,
+  ];
+  const bass = [
+    50, 50, 57, 50, 50, 50, 57, 50,  46, 46, 53, 46, 48, 48, 55, 48,
+    50, 50, 57, 50, 46, 46, 53, 46,  45, 45, 52, 45, 45, 45, 49, 45,
+    50, 50, 57, 50, 46, 46, 53, 46,  48, 48, 55, 48, 50, 50, 57, 50,
+    46, 46, 53, 46, 45, 45, 52, 45,  50, 50, 45, 45, 50, 50, 57, 50,
+  ];
+  for (let idx = 0; idx < totalSteps; idx++) {
+    const s0 = Math.floor(idx * stepS * SR);
+    const mNote = lead[idx];
+    if (mNote > 0) {
+      const freq = midiToHz(mNote);
+      const s1 = Math.min(n, s0 + Math.floor(stepS * 1.45 * SR));
+      for (let i = s0; i < s1; i++) {
+        const t = (i - s0) / SR;
+        const env = Math.min(1, t / 0.008) * Math.exp(-t * 5.2);
+        out[i] += env * 0.25 * (0.55 * sq(freq * t, 0.25) + 0.45 * tri(freq * t));
+      }
+    }
+    const bFreq = midiToHz(bass[idx]);
+    const s1 = Math.min(n, s0 + Math.floor(stepS * 0.85 * SR));
+    for (let i = s0; i < s1; i++) {
+      const t = (i - s0) / SR;
+      const env = Math.min(1, t / 0.005) * Math.exp(-t * 8.5);
+      out[i] += env * 0.22 * (0.65 * tri(bFreq * t) + 0.35 * sq(bFreq * t, 0.5));
+    }
+  }
+  saveWav('bgm_boss.wav', out);
+}
+
 genInteractChime();
 genChestCreakCharge();
 genChestBurst();
@@ -368,4 +544,13 @@ genThunder();
 genVictory();
 genBgmAdventure();
 genBgmLab();
-console.log('Generated all 13 audio WAV files in public/assets/audio/');
+genStaffCharge();
+genStaffBeam();
+genBossHit();
+genBossAttack();
+genSoulCrack();
+genSoulShatter();
+genVoiceBlip();
+genUndertaleGameover();
+genBgmBoss();
+console.log('Generated all 22 audio WAV files in public/assets/audio/');

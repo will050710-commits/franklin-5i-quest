@@ -542,7 +542,15 @@ export class WorldScene extends Phaser.Scene {
 
     this.cameras.main.fadeOut(320, 12, 8, 18);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      this.scene.restart({ mapId: targetMapId });
+      if (targetMapId === 6) {
+        gameState.currentMapId = 6;
+        if (this.scene.isActive('UIScene')) {
+          this.scene.stop('UIScene');
+        }
+        this.scene.start('BossScene');
+      } else {
+        this.scene.restart({ mapId: targetMapId });
+      }
     });
   }
 
