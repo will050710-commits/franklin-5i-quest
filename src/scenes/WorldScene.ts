@@ -384,7 +384,14 @@ export class WorldScene extends Phaser.Scene {
       this.stepTimer += delta;
       if (this.stepTimer >= 290) {
         this.stepTimer = 0;
-        audioManager.playSfx('sfx_step', 0.22, Phaser.Math.FloatBetween(0.92, 1.1));
+        audioManager.playSfx('sfx_step', {
+          volume: 0.22,
+          rate: Phaser.Math.FloatBetween(0.92, 1.1),
+          bus: 'sfx',
+          maxVoices: 2,
+          cooldownMs: 90,
+          variation: true,
+        });
       }
     } else {
       body.setVelocity(0, 0);

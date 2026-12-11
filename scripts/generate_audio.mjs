@@ -1,5 +1,5 @@
 /**
- * Pure zero-dependency Node.js synthesizer for all 13 retro 16-bit WAV audio files.
+ * Pure zero-dependency Node.js synthesizer for the retro 16-bit WAV audio files.
  * Runs automatically during `npm run build` (takes <0.5s) so Vercel deploys stay ultra-lightweight!
  */
 import fs from 'node:fs';
@@ -11,6 +11,8 @@ const AUDIO_DIR = path.resolve(__dirname, '..', 'public', 'assets', 'audio');
 fs.mkdirSync(AUDIO_DIR, { recursive: true });
 
 const SR = 22050;
+let writtenCount = 0;
+let keptCount = 0;
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -24,6 +26,15 @@ function mulberry32(seed) {
 }
 
 function saveWav(filename, samples) {
+  const outPath = path.join(AUDIO_DIR, filename);
+
+  // Never overwrite approved AI/generated audio on a normal build.
+  // Regenerate the procedural fallback explicitly with FORCE_FALLBACK_AUDIO=1.
+  if (!process.env.FORCE_FALLBACK_AUDIO && fs.existsSync(outPath)) {
+    keptCount += 1;
+    return;
+  }
+
   let peak = 1.0;
   for (let i = 0; i < samples.length; i++) {
     const a = Math.abs(samples[i]);
@@ -52,7 +63,8 @@ function saveWav(filename, samples) {
     buf.writeInt16LE(Math.round(v * 32767), 44 + i * 2);
   }
 
-  fs.writeFileSync(path.join(AUDIO_DIR, filename), buf);
+  fs.writeFileSync(outPath, buf);
+  writtenCount += 1;
 }
 
 const tri = (phase) => {
@@ -490,6 +502,128 @@ function genUndertaleGameover() {
   saveWav('sfx_undertale_gameover.wav', out);
 }
 
+function genRainLoop() {
+  // 4s seamless rain bed: high-passed noise + sparse droplet ticks.
+  const loopS = 4;
+  const fadeS = 0.6;
+  const total = loopS + fadeS;
+  const n = Math.floor(SR * total);
+  const loopN = Math.floor(SR * loopS);
+  const fadeN = Math.floor(SR * fadeS);
+  const out = new Float32Array(n);
+  const rng = mulberry32(9917);
+  let lp = 0;
+  let lp2 = 0;
+  for (let i = 0; i < n; i++) {
+    const raw = rng() * 2 - 1;
+    lp = lp * 0.985 + raw * 0.015;
+    lp2 = lp2 * 0.6 + raw * 0.4;
+    // High-passed hiss + a soft low bed for body.
+    const hiss = (raw - lp2) * 0.32;
+    const body = lp * 2.2;
+    out[i] = hiss + body;
+  }
+  for (let d = 0; d < 42; d++) {
+    const start = Math.floor(rng() * (n - SR * 0.12));
+    const f = 1900 + rng() * 2600;
+    const amp = 0.05 + rng() * 0.12;
+    const len = Math.floor(SR * (0.03 + rng() * 0.05));
+    for (let i = 0; i < len; i++) {
+      const t = i / SR;
+      out[start + i] += Math.sin(2 * Math.PI * f * t) * amp * Math.exp(-t * 90);
+    }
+  }
+  for (let i = 0; i < fadeN; i++) {
+    const t = i / fadeN;
+    out[i] = out[i] * t + out[loopN + i] * (1 - t);
+  }
+  saveWav('sfx_rain_loop.wav', out.slice(0, loopN));
+}
+
+function genWindLoop() {
+  // 6s seamless storm wind: brown-noise body + slow gust LFO + airy whistle.
+  const loopS = 6;
+  const fadeS = 0.8;
+  const total = loopS + fadeS;
+  const n = Math.floor(SR * total);
+  const loopN = Math.floor(SR * loopS);
+  const fadeN = Math.floor(SR * fadeS);
+  const out = new Float32Array(n);
+  const rng = mulberry32(4421);
+  let brown = 0;
+  let lp = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const raw = rng() * 2 - 1;
+    brown = (brown + raw * 0.018) * 0.997;
+    lp = lp * 0.88 + raw * 0.12;
+    const gust =
+      0.5 +
+      0.28 * Math.sin(2 * Math.PI * 0.085 * t) +
+      0.14 * Math.sin(2 * Math.PI * 0.21 * t + 1.3);
+    const whistle =
+      Math.sin(2 * Math.PI * (620 + 90 * Math.sin(2 * Math.PI * 0.055 * t)) * t) *
+      0.05 *
+      Math.max(0, Math.sin(2 * Math.PI * 0.11 * t));
+    out[i] = brown * 2.4 * gust + lp * 0.16 * gust + whistle;
+  }
+  for (let i = 0; i < fadeN; i++) {
+    const t = i / fadeN;
+    out[i] = out[i] * t + out[loopN + i] * (1 - t);
+  }
+  saveWav('sfx_wind_loop.wav', out.slice(0, loopN));
+}
+
+function genCutsceneWhoosh() {
+  // Fast airy transition sweep, 0.55s.
+  const n = Math.floor(SR * 0.55);
+  const out = new Float32Array(n);
+  const rng = mulberry32(6103);
+  let lp = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const p = t / 0.55;
+    const raw = rng() * 2 - 1;
+    const cut = 0.02 + 0.5 * Math.sin(Math.PI * p);
+    lp = lp * (1 - cut) + raw * cut;
+    const env = Math.pow(Math.sin(Math.PI * p), 1.6);
+    out[i] = lp * env * 0.9 + raw * 0.05 * env;
+  }
+  saveWav('sfx_cutscene_whoosh.wav', out);
+}
+
+function genCutsceneImpact() {
+  // Cinematic storm braam: sub drop + detuned low saws + debris + metal ring.
+  const n = Math.floor(SR * 1.9);
+  const out = new Float32Array(n);
+  const rng = mulberry32(8123);
+  let noiseLp = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const subFreq = 52 - 24 * Math.min(1, t / 0.7);
+    const sub = Math.sin(2 * Math.PI * subFreq * t) * Math.exp(-t * 1.5) * 0.7;
+    const braamFreq = 41 - 8 * Math.min(1, t / 1.1);
+    const braam =
+      (tri(braamFreq * t) * 0.5 +
+        tri(braamFreq * 1.012 * t) * 0.35 +
+        tri(braamFreq * 0.988 * t) * 0.35) *
+      Math.exp(-t * 1.15) *
+      0.6;
+    const raw = rng() * 2 - 1;
+    noiseLp = noiseLp * 0.9 + raw * 0.1;
+    const debris = noiseLp * Math.exp(-t * 6.5) * 1.6;
+    const ring =
+      (Math.sin(2 * Math.PI * 1320 * t) * 0.5 +
+        Math.sin(2 * Math.PI * 1970 * t) * 0.3) *
+      Math.exp(-t * 4.2) *
+      0.18;
+    const attack = Math.min(1, t / 0.006);
+    const mixed = (sub + braam + debris + ring) * attack;
+    out[i] = Math.tanh(mixed * 1.4) * 0.9;
+  }
+  saveWav('sfx_cutscene_impact.wav', out);
+}
+
 function genBgmBoss() {
   const stepS = 0.175;
   const totalSteps = 64;
@@ -553,4 +687,10 @@ genSoulShatter();
 genVoiceBlip();
 genUndertaleGameover();
 genBgmBoss();
-console.log('Generated all 22 audio WAV files in public/assets/audio/');
+genRainLoop();
+genWindLoop();
+genCutsceneWhoosh();
+genCutsceneImpact();
+console.log(
+  `Audio fallback: ${writtenCount} written, ${keptCount} kept in public/assets/audio/`,
+);

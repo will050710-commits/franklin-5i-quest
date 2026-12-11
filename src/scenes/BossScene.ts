@@ -10,6 +10,9 @@ const BOSS_QUESTIONS = bossQuestionsRaw as BossQuestion[];
 const MAX_ROUND_SECONDS = 30;
 const MAX_PLAYER_HEARTS = 3; // Failing < 3/5 questions means 3 mistakes -> 0 Hearts -> Undertale Fail!
 const PASS_THRESHOLD = 3;
+const ENABLE_GUARD_QTE = true;
+const GUARD_WINDOW_MS = 550;
+const PHASE2_HP = 250;
 
 type BossPhase = 'INTRO' | 'QUESTION' | 'ANIMATING' | 'RESULT_WAIT' | 'VICTORY' | 'FAIL';
 
@@ -31,6 +34,7 @@ export class BossScene extends Phaser.Scene {
   private bossHpFill!: Phaser.GameObjects.Graphics;
   private bossHpLag!: Phaser.GameObjects.Graphics;
   private bossHpText!: Phaser.GameObjects.Text;
+  private stormFlash!: Phaser.GameObjects.Rectangle;
   private roundOrbs: Phaser.GameObjects.Graphics[] = [];
   private roundOrbLabels: Phaser.GameObjects.Text[] = [];
   private heartSprites: Phaser.GameObjects.Image[] = [];
@@ -75,6 +79,15 @@ export class BossScene extends Phaser.Scene {
   private feedbackContainer: Phaser.GameObjects.Container | null = null;
   private onContinueCallback: (() => void) | null = null;
 
+  // Boss juice / Phase 2 / Guard QTE
+  private phase2Active = false;
+  private bossFloatTween?: Phaser.Tweens.Tween;
+  private guardActive = false;
+  private guardContainer: Phaser.GameObjects.Container | null = null;
+  private guardResolve: ((guarded: boolean) => void) | null = null;
+  private guardTimer?: Phaser.Time.TimerEvent;
+  private guardBarTween?: Phaser.Tweens.Tween;
+
   // Undertale Fail State
   private typewriterTimer?: Phaser.Time.TimerEvent;
   private lightningEvent?: Phaser.Time.TimerEvent;
@@ -99,6 +112,13 @@ export class BossScene extends Phaser.Scene {
     this.lastWholeSecond = MAX_ROUND_SECONDS;
     this.roundResults = ['pending', 'pending', 'pending', 'pending', 'pending'];
     this.onContinueCallback = null;
+    this.phase2Active = false;
+    this.bossFloatTween = undefined;
+    this.guardActive = false;
+    this.guardResolve = null;
+    this.guardContainer = null;
+    this.guardTimer = undefined;
+    this.guardBarTween = undefined;
   }
 
   public create(): void {
@@ -121,6 +141,15 @@ export class BossScene extends Phaser.Scene {
       this.removeDomInput();
       this.typewriterTimer?.remove(false);
       this.lightningEvent?.remove(false);
+      this.guardTimer?.remove(false);
+      this.guardBarTween?.stop();
+      this.guardBarTween = undefined;
+      this.guardContainer?.destroy();
+      this.guardContainer = null;
+      this.guardResolve = null;
+      this.guardActive = false;
+      this.tweens.timeScale = 1;
+      this.anims.globalTimeScale = 1;
       this.input.keyboard?.off('keydown', this.handleKeyDown, this);
       this.scale.off('resize', this.repositionDomInput, this);
     });
@@ -241,24 +270,26 @@ export class BossScene extends Phaser.Scene {
     embers.setDepth(8);
 
     // Periodic distant background storm lightning flash!
-    const stormFlash = this.add
+    this.stormFlash = this.add
       .rectangle(width / 2, 180, width, 360, 0xf2f7ff, 0)
       .setDepth(3);
     this.lightningEvent = this.time.addEvent({
       delay: 7200,
       loop: true,
-      callback: () => {
-        if (this.phase === 'FAIL') return;
-        this.tweens.chain({
-          targets: stormFlash,
-          tweens: [
-            { alpha: 0.32, duration: 50 },
-            { alpha: 0.04, duration: 60 },
-            { alpha: 0.22, duration: 50 },
-            { alpha: 0, duration: 220 },
-          ],
-        });
-      },
+      callback: () => this.triggerStormFlash(),
+    });
+  }
+
+  private triggerStormFlash(): void {
+    if (this.phase === 'FAIL') return;
+    this.tweens.chain({
+      targets: this.stormFlash,
+      tweens: [
+        { alpha: 0.32, duration: 50 },
+        { alpha: 0.04, duration: 60 },
+        { alpha: 0.22, duration: 50 },
+        { alpha: 0, duration: 220 },
+      ],
     });
   }
 
@@ -605,7 +636,7 @@ export class BossScene extends Phaser.Scene {
     this.tweens.add({ targets: this.botBar, y: height + barH / 2, duration: 300, ease: 'Cubic.easeIn' });
 
     // Start Boss float & Staff idle sway
-    this.tweens.add({
+    this.bossFloatTween = this.tweens.add({
       targets: this.bossSprite,
       y: this.bossBaseY - 12,
       duration: 1500,
@@ -682,6 +713,10 @@ export class BossScene extends Phaser.Scene {
 
     this.redrawRoundOrbs();
     this.renderQuestionPanel(BOSS_QUESTIONS[idx]);
+
+    if (!this.phase2Active && (idx >= 3 || this.bossHp <= PHASE2_HP)) {
+      this.activatePhase2();
+    }
   }
 
   private renderQuestionPanel(q: BossQuestion): void {
@@ -1037,6 +1072,7 @@ export class BossScene extends Phaser.Scene {
     this.removeDomInput();
     this.quizContainer.setAlpha(0.2);
 
+    let guarded = false;
     if (isCorrect) {
       this.correctCount += 1;
       this.sessionKP += q.kpReward;
@@ -1045,12 +1081,17 @@ export class BossScene extends Phaser.Scene {
 
       await this.playStaffAttackSequence(q.kpReward);
     } else {
+      guarded = await this.runGuardQTE();
       this.wrongCount += 1;
-      this.playerHearts = Math.max(0, this.playerHearts - 1);
+      if (guarded) {
+        this.sessionKP += 5;
+      } else {
+        this.playerHearts = Math.max(0, this.playerHearts - 1);
+      }
       this.roundResults[this.currentRoundIdx] = 'miss';
       this.redrawRoundOrbs();
 
-      await this.playBossCounterattackSequence(timedOut);
+      await this.playBossCounterattackSequence(timedOut, guarded);
     }
 
     // Immediate Fail Check: 3 mistakes (0 Hearts) => impossible to reach 3/5 => Undertale Fail!
@@ -1061,7 +1102,7 @@ export class BossScene extends Phaser.Scene {
     }
 
     // Show clean round explanation & NEXT ROUND / FINISH button
-    this.showRoundFeedback(isCorrect, timedOut, q);
+    this.showRoundFeedback(isCorrect, timedOut, q, guarded);
   }
 
   private async playStaffAttackSequence(kpReward: number): Promise<void> {
@@ -1094,22 +1135,28 @@ export class BossScene extends Phaser.Scene {
       ease: 'Back.easeOut',
     });
 
-    // Brief 45ms hitstop + pixelfx Impact Frame on Boss!
-    await this.wait(45);
+    // Brief 55ms true hitstop + pixelfx Impact Frame on Boss!
+    await this.impactHitstop(55);
     this.pixelFX.playImpactFrame(this.bossBaseX, this.bossBaseY, '#14081f', '#e6fbff');
     this.cameras.main.shake(280, 0.011);
 
     // Launch Helical Pixel Arcane Lightning Beam from 1st-Person Staff Tip -> Boss!
+    const beamPalette = this.phase2Active
+      ? ['#fffdf5', '#f5c84c', '#5ee6ff', '#d94e3b', '#5a3080']
+      : undefined;
     const beamPromise = this.pixelFX.playArcaneStaffBeam(
       tipX - 36,
       tipY - 30,
       this.bossBaseX,
-      this.bossBaseY
+      this.bossBaseY,
+      beamPalette
     );
 
     // Boss Hurt Stagger + Flash + Knockback!
     audioManager.playSfx('sfx_boss_hit', 0.82);
     this.bossSprite.play('boss_hurt');
+    this.bossSprite.setTintFill(0xffffff);
+    this.time.delayedCall(70, () => this.bossSprite.clearTint());
     this.tweens.chain({
       targets: this.bossSprite,
       tweens: [
@@ -1129,7 +1176,16 @@ export class BossScene extends Phaser.Scene {
         strokeThickness: 7,
       })
       .setOrigin(0.5)
-      .setDepth(880);
+      .setDepth(880)
+      .setScale(1.55)
+      .setAngle(Phaser.Math.Between(-4, 4));
+    this.tweens.add({
+      targets: dmgTxt,
+      scale: 1,
+      angle: 0,
+      duration: 180,
+      ease: 'Back.easeOut',
+    });
     this.tweens.add({
       targets: dmgTxt,
       y: this.bossBaseY - 140,
@@ -1177,6 +1233,10 @@ export class BossScene extends Phaser.Scene {
     // Update KP HUD live
     this.kpHudText.setText(`${gameState.totalKP + this.sessionKP} KP`);
 
+    if (!this.phase2Active && this.bossHp <= PHASE2_HP && this.bossHp > 0) {
+      this.activatePhase2();
+    }
+
     await beamPromise;
 
     // Reset Staff & Boss back to idle pose
@@ -1192,7 +1252,10 @@ export class BossScene extends Phaser.Scene {
     });
   }
 
-  private async playBossCounterattackSequence(timedOut: boolean): Promise<void> {
+  private async playBossCounterattackSequence(
+    timedOut: boolean,
+    guarded = false
+  ): Promise<void> {
     this.staffSwayTween?.stop();
 
     // 1. Boss Windup & Crimson Surge
@@ -1207,50 +1270,117 @@ export class BossScene extends Phaser.Scene {
     });
     await this.wait(220);
 
-    // 2. First-Person Crimson Storm Slash across Screen + Heavy Shake + Staff Recoil!
-    const slashPromise = this.pixelFX.playBossStormSlash(
-      this.scale.width / 2,
-      this.scale.height / 2
-    );
-    this.cameras.main.shake(380, 0.018);
-    this.cameras.main.flash(140, 220, 25, 45, true);
+    if (guarded) {
+      // 2A. Perfect Guard: cyan shield eats the crimson slash, no heart lost!
+      audioManager.playSfx('sfx_correct_kp', 0.62);
+      audioManager.playSfx('sfx_interact_chime', {
+        volume: 0.5,
+        rate: 1.35,
+        bus: 'ui',
+        cooldownMs: 200,
+      });
+      this.playGuardShield(this.scale.width / 2, this.scale.height / 2 + 8);
+      this.cameras.main.flash(130, 120, 240, 255, true);
+      this.cameras.main.shake(240, 0.009);
+      this.pixelFX.playImpactFrame(
+        this.bossBaseX,
+        this.bossBaseY,
+        '#071822',
+        '#d8fbff'
+      );
 
-    this.tweens.chain({
-      targets: this.staffSprite,
-      tweens: [
-        { x: this.staffBaseX + 42, y: this.staffBaseY + 42, angle: 16, duration: 90 },
-        { x: this.staffBaseX, y: this.staffBaseY, angle: 0, duration: 240, ease: 'Cubic.easeOut' },
-      ],
-    });
+      this.tweens.chain({
+        targets: this.bossSprite,
+        tweens: [
+          { x: this.bossBaseX - 20, angle: -9, duration: 90 },
+          { x: this.bossBaseX, angle: 0, duration: 220, ease: 'Back.easeOut' },
+        ],
+      });
 
-    // Crack the lost Player SOUL Heart!
-    audioManager.playSfx('sfx_soul_crack', 0.72);
-    this.redrawHearts();
-
-    const hurtTxt = this.add
-      .text(
-        this.scale.width / 2,
-        this.scale.height / 2 - 40,
-        timedOut ? 'TIME UP! -1 ♥' : 'BOSS STRIKE! -1 ♥',
-        {
+      const guardTxt = this.add
+        .text(this.scale.width / 2, this.scale.height / 2 - 30, '🛡 PERFECT GUARD! +5 KP', {
           fontFamily: '"Silkscreen", monospace',
           fontSize: '38px',
-          color: '#ff425b',
-          stroke: '#1c050a',
+          color: '#8ef4ff',
+          stroke: '#071822',
           strokeThickness: 7,
-        }
-      )
-      .setOrigin(0.5)
-      .setDepth(880);
-    this.tweens.add({
-      targets: hurtTxt,
-      y: this.scale.height / 2 - 120,
-      alpha: 0,
-      duration: 950,
-      onComplete: () => hurtTxt.destroy(),
-    });
+        })
+        .setOrigin(0.5)
+        .setDepth(880)
+        .setScale(1.25);
+      this.tweens.add({
+        targets: guardTxt,
+        scale: 1,
+        duration: 160,
+        ease: 'Back.easeOut',
+      });
+      this.tweens.add({
+        targets: guardTxt,
+        y: this.scale.height / 2 - 110,
+        alpha: 0,
+        delay: 380,
+        duration: 700,
+        onComplete: () => guardTxt.destroy(),
+      });
 
-    await slashPromise;
+      // Staff absorbs the recoil instead of the player's soul.
+      this.tweens.chain({
+        targets: this.staffSprite,
+        tweens: [
+          { x: this.staffBaseX + 24, y: this.staffBaseY + 20, angle: 10, duration: 90 },
+          { x: this.staffBaseX, y: this.staffBaseY, angle: 0, duration: 260, ease: 'Cubic.easeOut' },
+        ],
+      });
+
+      this.kpHudText.setText(`${gameState.totalKP + this.sessionKP} KP`);
+      await this.wait(560);
+    } else {
+      // 2B. First-Person Crimson Storm Slash + Heavy Shake + Staff Recoil!
+      await this.impactHitstop(70);
+      const slashPromise = this.pixelFX.playBossStormSlash(
+        this.scale.width / 2,
+        this.scale.height / 2
+      );
+      this.cameras.main.shake(380, 0.018);
+      this.cameras.main.flash(140, 220, 25, 45, true);
+
+      this.tweens.chain({
+        targets: this.staffSprite,
+        tweens: [
+          { x: this.staffBaseX + 42, y: this.staffBaseY + 42, angle: 16, duration: 90 },
+          { x: this.staffBaseX, y: this.staffBaseY, angle: 0, duration: 240, ease: 'Cubic.easeOut' },
+        ],
+      });
+
+      // Crack the lost Player SOUL Heart!
+      audioManager.playSfx('sfx_soul_crack', 0.72);
+      this.redrawHearts();
+
+      const hurtTxt = this.add
+        .text(
+          this.scale.width / 2,
+          this.scale.height / 2 - 40,
+          timedOut ? 'TIME UP! -1 ♥' : 'BOSS STRIKE! -1 ♥',
+          {
+            fontFamily: '"Silkscreen", monospace',
+            fontSize: '38px',
+            color: '#ff425b',
+            stroke: '#1c050a',
+            strokeThickness: 7,
+          }
+        )
+        .setOrigin(0.5)
+        .setDepth(880);
+      this.tweens.add({
+        targets: hurtTxt,
+        y: this.scale.height / 2 - 120,
+        alpha: 0,
+        duration: 950,
+        onComplete: () => hurtTxt.destroy(),
+      });
+
+      await slashPromise;
+    }
 
     this.tweens.add({
       targets: this.bossSprite,
@@ -1262,7 +1392,247 @@ export class BossScene extends Phaser.Scene {
     this.startStaffIdleSway();
   }
 
-  private showRoundFeedback(isCorrect: boolean, timedOut: boolean, q: BossQuestion): void {
+  // ===========================================================================
+  // 5B. GUARD QTE, PHASE 2 & TRUE HITSTOP
+  // ===========================================================================
+  private runGuardQTE(): Promise<boolean> {
+    if (!ENABLE_GUARD_QTE) return Promise.resolve(false);
+
+    const { width, height } = this.scale;
+    audioManager.playSfx('sfx_boss_attack', {
+      volume: 0.42,
+      rate: 1.12,
+      bus: 'sfx',
+      cooldownMs: 250,
+    });
+
+    return new Promise<boolean>((resolve) => {
+      this.guardActive = true;
+      this.guardResolve = resolve;
+
+      const c = this.add.container(width / 2, height / 2 + 86).setDepth(935);
+      this.guardContainer = c;
+
+      const bg = this.add.graphics();
+      bg.fillStyle(0x07131c, 0.9);
+      bg.fillRoundedRect(-196, -64, 392, 128, 12);
+      bg.lineStyle(3, 0x5ee6ff, 1);
+      bg.strokeRoundedRect(-196, -64, 392, 128, 12);
+      bg.lineStyle(1.5, 0x8ef4ff, 0.45);
+      bg.strokeRoundedRect(-188, -56, 376, 112, 8);
+
+      const label = this.add
+        .text(0, -22, '[SPACE] GUARD', {
+          fontFamily: '"Silkscreen", monospace',
+          fontSize: '28px',
+          color: '#8ef4ff',
+        })
+        .setOrigin(0.5);
+      const sub = this.add
+        .text(0, 12, 'Chặn đòn phản công của Lord Fortuna!', {
+          fontFamily: '"Chakra Petch", "VT323", monospace',
+          fontSize: '16px',
+          fontStyle: 'bold',
+          color: '#d8f7ff',
+        })
+        .setOrigin(0.5);
+
+      const barBg = this.add.graphics();
+      barBg.fillStyle(0x102734, 1);
+      barBg.fillRoundedRect(-166, 38, 332, 12, 4);
+      const bar = this.add.graphics();
+      const barState = { value: 1 };
+      const drawBar = () => {
+        bar.clear();
+        bar.fillStyle(barState.value < 0.35 ? 0xff5c70 : 0x5ee6ff, 1);
+        bar.fillRoundedRect(-166, 38, Math.max(2, 332 * barState.value), 12, 4);
+      };
+      drawBar();
+
+      const hit = this.add
+        .zone(0, 0, 392, 128)
+        .setInteractive({ useHandCursor: true });
+      hit.on('pointerdown', () => this.resolveGuard(true));
+
+      c.add([bg, label, sub, barBg, bar, hit]);
+      c.setScale(0.92).setAlpha(0);
+      this.tweens.add({
+        targets: c,
+        scale: 1,
+        alpha: 1,
+        duration: 110,
+        ease: 'Back.easeOut',
+      });
+
+      this.guardBarTween = this.tweens.add({
+        targets: barState,
+        value: 0,
+        duration: GUARD_WINDOW_MS,
+        ease: 'Linear',
+        onUpdate: drawBar,
+      });
+
+      this.guardTimer = this.time.delayedCall(GUARD_WINDOW_MS, () =>
+        this.resolveGuard(false)
+      );
+    });
+  }
+
+  private resolveGuard(guarded: boolean): void {
+    if (!this.guardActive || !this.guardResolve) return;
+    this.guardActive = false;
+    this.guardTimer?.remove(false);
+    this.guardTimer = undefined;
+    this.guardBarTween?.stop();
+    this.guardBarTween = undefined;
+
+    const resolve = this.guardResolve;
+    this.guardResolve = null;
+
+    const container = this.guardContainer;
+    this.guardContainer = null;
+    if (container) {
+      this.tweens.add({
+        targets: container,
+        alpha: 0,
+        scale: 0.94,
+        duration: 120,
+        onComplete: () => container.destroy(),
+      });
+    }
+
+    if (guarded) {
+      this.cameras.main.flash(80, 120, 240, 255, true);
+    }
+    resolve(guarded);
+  }
+
+  private playGuardShield(x: number, y: number): void {
+    if (!this.anims.exists('vfx_guard_flash')) return;
+    const shield = this.add
+      .sprite(x, y, 'vfx_guard', 0)
+      .setDepth(885)
+      .setScale(4.4)
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setTint(0xc8fbff);
+    shield.play('vfx_guard_flash');
+    this.tweens.add({
+      targets: shield,
+      scale: 5.1,
+      duration: 420,
+      ease: 'Cubic.easeOut',
+    });
+    this.tweens.add({
+      targets: shield,
+      alpha: 0,
+      delay: 260,
+      duration: 240,
+      onComplete: () => shield.destroy(),
+    });
+  }
+
+  private activatePhase2(): void {
+    if (this.phase2Active) return;
+    this.phase2Active = true;
+
+    // Aura: arcane purple -> luck-frenzy orange.
+    this.tweens.killTweensOf(this.bossAura);
+    this.bossAura.setTint(0xff5a2a);
+    this.tweens.add({
+      targets: this.bossAura,
+      scale: { from: 18, to: 22 },
+      alpha: { from: 0.46, to: 0.68 },
+      duration: 700,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+
+    // Faster boss float.
+    this.bossFloatTween?.stop();
+    this.bossFloatTween = this.tweens.add({
+      targets: this.bossSprite,
+      y: this.bossBaseY - 18,
+      duration: 950,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+
+    // Denser storm lightning.
+    this.lightningEvent?.remove(false);
+    this.lightningEvent = this.time.addEvent({
+      delay: 4200,
+      loop: true,
+      callback: () => this.triggerStormFlash(),
+    });
+
+    const banner = this.add
+      .text(this.scale.width / 2, this.scale.height / 2 - 8, 'LUCK FRENZY — PHASE 2', {
+        fontFamily: '"Silkscreen", monospace',
+        fontSize: '40px',
+        color: '#ffb347',
+        stroke: '#2a0708',
+        strokeThickness: 8,
+      })
+      .setOrigin(0.5)
+      .setDepth(940)
+      .setScale(0.7)
+      .setAlpha(0);
+    const bannerSub = this.add
+      .text(this.scale.width / 2, this.scale.height / 2 + 42, 'FORTUNA KHÔNG CÒN ĐÙA NỮA!', {
+        fontFamily: '"Chakra Petch", "VT323", monospace',
+        fontSize: '19px',
+        fontStyle: 'bold',
+        color: '#ffd97d',
+      })
+      .setOrigin(0.5)
+      .setDepth(940)
+      .setAlpha(0);
+
+    this.tweens.add({
+      targets: [banner, bannerSub],
+      alpha: 1,
+      scale: 1,
+      duration: 260,
+      ease: 'Back.easeOut',
+    });
+    this.tweens.add({
+      targets: [banner, bannerSub],
+      alpha: 0,
+      delay: 1500,
+      duration: 420,
+      onComplete: () => {
+        banner.destroy();
+        bannerSub.destroy();
+      },
+    });
+
+    this.cameras.main.flash(220, 255, 120, 40, true);
+    this.cameras.main.shake(280, 0.009);
+    audioManager.playSfx('sfx_thunder', { volume: 0.5, rate: 0.92 });
+    audioManager.playSfx('sfx_boss_attack', { volume: 0.4, rate: 0.86 });
+  }
+
+  private async impactHitstop(ms = 55): Promise<void> {
+    const previousTweenScale = this.tweens.timeScale;
+    const previousAnimScale = this.anims.globalTimeScale;
+    this.tweens.timeScale = 0.05;
+    this.anims.globalTimeScale = 0.05;
+    try {
+      await this.wait(ms);
+    } finally {
+      this.tweens.timeScale = previousTweenScale;
+      this.anims.globalTimeScale = previousAnimScale;
+    }
+  }
+
+  private showRoundFeedback(
+    isCorrect: boolean,
+    timedOut: boolean,
+    q: BossQuestion,
+    guarded = false,
+  ): void {
     this.phase = 'RESULT_WAIT';
     this.quizContainer.setAlpha(0);
 
@@ -1272,25 +1642,26 @@ export class BossScene extends Phaser.Scene {
     const w = 860;
     const h = 152;
     const g = this.add.graphics();
-    g.fillStyle(isCorrect ? 0x163d2b : 0x451422, 0.96);
+    const fillColor = isCorrect ? 0x163d2b : guarded ? 0x12303a : 0x451422;
+    const accentColor = isCorrect ? 0x6ee895 : guarded ? 0x5ee6ff : 0xff6b7a;
+    g.fillStyle(fillColor, 0.96);
     g.fillRoundedRect(-w / 2, -h / 2, w, h, 10);
-    g.lineStyle(3, isCorrect ? 0x6ee895 : 0xff6b7a, 1);
+    g.lineStyle(3, accentColor, 1);
     g.strokeRoundedRect(-w / 2, -h / 2, w, h, 10);
 
-    const title = this.add.text(
-      -w / 2 + 28,
-      -h / 2 + 20,
-      isCorrect
-        ? `⚡ DIRECT STAFF HIT! (+${q.kpReward} KP)`
+    const headline = isCorrect
+      ? `⚡ DIRECT STAFF HIT! (+${q.kpReward} KP)`
+      : guarded
+        ? '🛡 PERFECT GUARD! (+5 KP) — CÂU TRẢ LỜI CHƯA ĐÚNG'
         : timedOut
           ? '⏱ HẾT GIỜ 30s — BOSS ĐÃ CẤU MÁU! (-1 ♥)'
-          : '✕ CHƯA CHÍNH XÁC — BOSS ĐÃ CẤU MÁU! (-1 ♥)',
-      {
-        fontFamily: '"Silkscreen", monospace',
-        fontSize: '16px',
-        color: isCorrect ? '#8ef0b0' : '#ff9ca8',
-      }
-    );
+          : '✕ CHƯA CHÍNH XÁC — BOSS ĐÃ CẤU MÁU! (-1 ♥)';
+
+    const title = this.add.text(-w / 2 + 28, -h / 2 + 20, headline, {
+      fontFamily: '"Silkscreen", monospace',
+      fontSize: '16px',
+      color: isCorrect ? '#8ef0b0' : guarded ? '#8ef4ff' : '#ff9ca8',
+    });
 
     const body = this.add.text(-w / 2 + 28, -h / 2 + 54, isCorrect ? q.explanation : `${q.hint}\n${q.explanation}`, {
       fontFamily: '"Chakra Petch", "VT323", monospace',
@@ -1715,6 +2086,16 @@ export class BossScene extends Phaser.Scene {
   private handleKeyDown(ev: KeyboardEvent): void {
     // Ignore global hotkeys while typing in Short Answer input
     if (document.activeElement === this.domInput) return;
+
+    // Guard QTE captures Space/Enter before any other action.
+    if (
+      this.guardActive &&
+      (ev.key === ' ' || ev.code === 'Space' || ev.key === 'Enter')
+    ) {
+      ev.preventDefault();
+      this.resolveGuard(true);
+      return;
+    }
 
     if (ev.key.toLowerCase() === 'f') {
       if (this.scale.isFullscreen) this.scale.stopFullscreen();

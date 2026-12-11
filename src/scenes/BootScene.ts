@@ -75,6 +75,10 @@ export class BootScene extends Phaser.Scene {
       frameWidth: 16,
       frameHeight: 16,
     });
+    this.load.spritesheet('vfx_guard', 'assets/generated/vfx/vfx_guard.png', {
+      frameWidth: 64,
+      frameHeight: 64,
+    });
     this.load.spritesheet('props_anim', 'assets/sprites/props_anim.png', {
       frameWidth: 32,
       frameHeight: 32,
@@ -126,6 +130,10 @@ export class BootScene extends Phaser.Scene {
       'sfx_soul_shatter',
       'sfx_voice_blip',
       'sfx_undertale_gameover',
+      'sfx_rain_loop',
+      'sfx_wind_loop',
+      'sfx_cutscene_whoosh',
+      'sfx_cutscene_impact',
     ];
     for (const key of audioKeys) {
       this.load.audio(key, `assets/audio/${key}.wav`);
@@ -134,13 +142,25 @@ export class BootScene extends Phaser.Scene {
 
   public create(): void {
     this.registerAnimations();
+    const startNext = () => {
+      this.scene.start(this.shouldAutoPlayIntro() ? 'IntroScene' : 'TitleScene');
+    };
     // Wait briefly so bundled Pixelify Sans / Silkscreen web fonts settle cleanly
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        this.scene.start('TitleScene');
-      });
+      document.fonts.ready.then(startNext);
     } else {
-      this.scene.start('TitleScene');
+      startNext();
+    }
+  }
+
+  private shouldAutoPlayIntro(): boolean {
+    try {
+      const params = new URLSearchParams(globalThis.location?.search ?? '');
+      if (params.get('intro') === '1') return true;
+      if (params.get('intro') === '0') return false;
+      return globalThis.localStorage?.getItem('unit5i.introSeen') !== '1';
+    } catch {
+      return true;
     }
   }
 
@@ -260,6 +280,14 @@ export class BootScene extends Phaser.Scene {
       frames: this.anims.generateFrameNumbers('props_anim', { start: 4, end: 7 }),
       frameRate: 8,
       repeat: -1,
+    });
+
+    // Guard QTE shield (PixelLab-generated, palette-locked)
+    this.anims.create({
+      key: 'vfx_guard_flash',
+      frames: this.anims.generateFrameNumbers('vfx_guard', { start: 0, end: 5 }),
+      frameRate: 14,
+      repeat: 0,
     });
 
     // Boss Stage: Lord Fortuna animations

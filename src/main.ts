@@ -8,6 +8,7 @@ import '@fontsource/silkscreen/700.css';
 import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene';
 import { BossScene } from './scenes/BossScene';
+import { IntroScene } from './scenes/IntroScene';
 import { TitleScene } from './scenes/TitleScene';
 import { UIScene } from './scenes/UIScene';
 import { WorldScene } from './scenes/WorldScene';
@@ -32,7 +33,7 @@ const config: Phaser.Types.Core.GameConfig = {
       debug: false,
     },
   },
-  scene: [BootScene, TitleScene, WorldScene, UIScene, BossScene],
+  scene: [BootScene, IntroScene, TitleScene, WorldScene, UIScene, BossScene],
 };
 
 new Phaser.Game(config);

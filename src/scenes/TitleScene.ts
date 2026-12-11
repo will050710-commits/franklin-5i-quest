@@ -51,6 +51,37 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(5);
 
+    // Replay intro link (top-right)
+    const introBtn = this.add.container(width - 34, 20).setDepth(6);
+    const introBg = this.add
+      .rectangle(-80, 0, 160, 30, 0x1e1628, 0.88)
+      .setOrigin(0.5, 0)
+      .setStrokeStyle(1, 0x5d3722, 1);
+    const introTxt = this.add
+      .text(-80, 8, '🎬 INTRO (I)', {
+        fontFamily: '"Silkscreen", monospace',
+        fontSize: '12px',
+        color: '#f3e3c2',
+      })
+      .setOrigin(0.5, 0);
+    const introHit = this.add
+      .zone(-80, 15, 164, 32)
+      .setOrigin(0.5, 0)
+      .setInteractive({ useHandCursor: true });
+    introHit.on('pointerover', () => {
+      introTxt.setColor('#fff2be');
+      introBg.setStrokeStyle(1, 0xf5c84c, 1);
+    });
+    introHit.on('pointerout', () => {
+      introTxt.setColor('#f3e3c2');
+      introBg.setStrokeStyle(1, 0x5d3722, 1);
+    });
+    introHit.on('pointerdown', () => {
+      audioManager.playSfx('sfx_interact_chime', 0.55);
+      this.scene.start('IntroScene');
+    });
+    introBtn.add([introBg, introTxt, introHit]);
+
     // Hero Title with warm shadow
     this.add
       .text(width / 2 + 4, 114, 'BENJAMIN FRANKLIN', {
@@ -121,15 +152,17 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(5);
 
+    const cols = 3;
     const cardW = 360;
     const cardH = 128;
     const gapX = 24;
     const gapY = 20;
-    const startX = width / 2 - cardW - gapX;
+    const gridW = cols * cardW + (cols - 1) * gapX;
+    const startX = (width - gridW) / 2;
     const startY = 326;
 
     MAPS_META.forEach((meta, idx) => {
-      const col = idx % 3;
+      const col = idx % cols;
       const row = Math.floor(idx / 3);
       const cx = startX + col * (cardW + gapX) + cardW / 2;
       const cy = startY + row * (cardH + gapY) + cardH / 2;
@@ -141,7 +174,7 @@ export class TitleScene extends Phaser.Scene {
       .text(
         width / 2,
         height - 46,
-        'WASD / Arrows: Di chuyển   •   E / Space: Mở Rương   •   1–6: Nhảy Map   •   M: Map Hub   •   F: Toàn màn hình',
+        'WASD / Arrows: Di chuyển   •   E / Space: Mở Rương   •   1–6: Nhảy Map   •   I: Xem lại Intro   •   F: Toàn màn hình',
         {
           fontFamily: '"Chakra Petch", "VT323", monospace',
           fontSize: '17px',
@@ -157,6 +190,8 @@ export class TitleScene extends Phaser.Scene {
         this.launchMap(Number(ev.key));
       } else if (ev.key === 'Enter' || ev.key === ' ') {
         this.launchMap(gameState.currentMapId || 1);
+      } else if (ev.key.toLowerCase() === 'i') {
+        this.scene.start('IntroScene');
       } else if (ev.key.toLowerCase() === 'f') {
         if (this.scale.isFullscreen) this.scale.stopFullscreen();
         else this.scale.startFullscreen();

@@ -1,0 +1,103 @@
+{
+  "png": {
+    "sprites/wanderer.png": {
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "maxColors": 32
+    },
+    "sprites/chest.png": {
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "maxColors": 32
+    },
+    "sprites/scroll.png": {
+      "frameWidth": 24,
+      "frameHeight": 24,
+      "maxColors": 24
+    },
+    "sprites/portal.png": {
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "maxColors": 24
+    },
+    "sprites/vfx.png": {
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "maxColors": 24
+    },
+    "sprites/props_anim.png": {
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "maxColors": 16
+    },
+    "sprites/boss_fortuna.png": {
+      "frameWidth": 128,
+      "frameHeight": 128,
+      "maxColors": 48
+    },
+    "sprites/staff_fp.png": {
+      "frameWidth": 96,
+      "frameHeight": 128,
+      "maxColors": 32
+    },
+    "sprites/cutin_frames.png": {
+      "frameWidth": 160,
+      "frameHeight": 90,
+      "maxColors": 32
+    },
+    "sprites/soul_heart.png": {
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "maxColors": 8
+    },
+    "tilesets/world_tileset.png": {
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "maxColors": 128,
+      "checkEmptyFrames": false
+    },
+    "ui/hud_frame.png": {
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "maxColors": 8
+    },
+    "ui/scroll_panel_9slice.png": {
+      "maxColors": 8
+    },
+    "ui/scroll_roller.png": {
+      "maxColors": 8
+    },
+    "ui/seal.png": {
+      "maxColors": 8
+    },
+    "generated/": {
+      "maxColors": 32,
+      "maxSemiRatio": 0.01,
+      "maxOffPaletteRatio": 0.02
+    },
+    "generated/vfx/vfx_guard.png": {
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "maxColors": 8,
+      "maxSemiRatio": 0.0,
+      "maxOffPaletteRatio": 0.0
+    }
+  },
+  "audio": {
+    "default": {
+      "peakMaxDbfs": -1.0
+    },
+    "generated/": {
+      "sampleRate": 44100,
+      "channels": 1,
+      "peakMaxDbfs": -1.0,
+      "strictSampleRate": true,
+      "maxLeadSilenceMs": 300,
+      "maxTailSilenceMs": 1200,
+      "checkLoopSeam": true
+    }
+  },
+  "license": {
+    "enforcePrefixes": ["generated/"]
+  }
+}
